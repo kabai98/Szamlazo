@@ -1,0 +1,29 @@
+<div class="settings-layout">
+  <section class="card preferences">
+    <h2>Alapértelmezések</h2>
+    <p>A beállítások a fiókodhoz tartoznak, és weben és mobilon is elérhetők.</p>
+    @if (settings()) {
+      <form (ngSubmit)="submit()">
+        <fieldset [disabled]="busy()">
+          <label for="settings-start-page">Kezdőoldal belépés után</label>
+          <select id="settings-start-page" name="startPage" [ngModel]="draft().startPage" (ngModelChange)="setStartPage($event)">
+            <option value="overview">Áttekintés</option><option value="expenses">Kiadások</option>
+          </select>
+          <label for="settings-category">Kézi kiadások alapértelmezett kategóriája</label>
+          <select id="settings-category" name="defaultCategory" [ngModel]="draft().defaultCategory" (ngModelChange)="setCategory($event)">
+            @for (category of categories(); track category) { <option [value]="category">{{ category }}</option> }
+          </select>
+          <p>Az új kézi kiadásoknál ajánljuk fel. A meglévő kiadásokat és az importált kategóriákat nem módosítja.</p>
+          <div class="settings-actions"><button type="button" class="secondary" (click)="reset()">Alapértékek visszaállítása</button><button type="submit" class="primary" [disabled]="busy() || !changed()">{{ busy() ? 'Mentés…' : 'Beállítások mentése' }}</button></div>
+        </fieldset>
+      </form>
+    } @else {
+      <p role="status">A beállítások még nem töltődtek be.</p>
+      <button type="button" class="secondary" [disabled]="busy()" (click)="retried.emit()">Újrapróbálom</button>
+    }
+  </section>
+  <aside class="settings-info">
+    <section class="card"><h2>Fiók</h2><p class="account-email">{{ email() }}</p><p>Ugyanezzel a fiókkal a mobilalkalmazásban is beléphetsz.</p></section>
+    <section class="card"><h2>Eredeti bizonylatok</h2><p>A feltöltött fájlokat a feldolgozás után töröljük. Az adatbázisba a jóváhagyott kiadások és terméksorok kerülnek.</p><p>Az opcionális fájlmegőrzés egy következő fejlesztési lépésben lesz beállítható.</p></section>
+  </aside>
+</div>

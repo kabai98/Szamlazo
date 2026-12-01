@@ -26,6 +26,10 @@ Naplók megtekintése:
 docker compose logs -f app
 ```
 
+## Beállítások
+
+A **Beállítások** menüben fiókonként kiválasztható a belépés utáni kezdőoldal és az új, kézzel felvett kiadások alapértelmezett kategóriája. A beállítások weben és mobilon ugyanahhoz a fiókhoz tartoznak; a kezdőoldal új belépéskor vagy az alkalmazás újratöltésekor érvényesül. Az importált és a már mentett kategóriák változatlanok maradnak. Az eredeti fájlok megőrzése külön, későbbi fejlesztési lépés.
+
 ## Importálás
 
 A helyi valódi tesztblokk a `test-images/spar-real-receipt.jfif` fájlban található, ha a mintát bemásoltad. A könyvtár Gitből és Docker-buildből kizárt. A blokktételekhez az import mennyiséget, mértékegységet és egységárat is átadhat, a tranzakcióhoz fizetési módot és időpontot. Ezeket új EF Core-migráció tárolja, a korábbi rekordoknál opcionális mezőként.
@@ -82,6 +86,10 @@ Az alkalmazás induláskor futtatja a függő migrációkat. A korábbi, migrác
 dotnet tool restore
 dotnet ef migrations add ValtozasNeve --project backend/Infrastructure --startup-project api --output-dir Persistence/Migrations
 ```
+
+### Beállítások migrációja
+
+A `AddAccountSettings` migráció egy új, fiókhoz kötött táblát hoz létre; a meglévő kiadásokat és felhasználókat nem módosítja. Beállítás nélküli fióknál a kezdőoldal Áttekintés, a kategória Egyéb. Visszaállás a `20261122200113_AddExpenseItemKind` migrációra csak a mentett beállításokat törli; újrafrissítés után azok ismét az alapértékekről indulnak. A kiadások és kedvezmények megőrzését SQLite-migrációs teszt ellenőrzi.
 
 ## Build ellenőrzése
 

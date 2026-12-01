@@ -1,0 +1,22 @@
+<div class="section-heading"><div><p class="eyebrow">A SAJÁT ALAPÉRTELMEZÉSEID</p><h1>Beállítások</h1></div></div>
+<p class="muted intro">A fiókodhoz mentjük, így weben és mobilon is ugyanazokat az alapértékeket használhatod.</p>
+@if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+@if (message()) { <p class="notice success" role="status">{{ message() }}</p> }
+<section class="surface settings-card">
+  <h2>Alapértelmezések</h2>
+  @if (api.settings()) {
+    <form (ngSubmit)="save()">
+      <ion-select label="Kezdőoldal belépés után" labelPlacement="stacked" fill="outline" interface="action-sheet" cancelText="Mégse" name="startPage" [disabled]="busy()" [ngModel]="draft().startPage" (ngModelChange)="setStartPage($event)">
+        <ion-select-option value="overview">Áttekintés</ion-select-option><ion-select-option value="expenses">Kiadások</ion-select-option>
+      </ion-select>
+      <ion-select label="Kézi kiadások alapértelmezett kategóriája" labelPlacement="stacked" fill="outline" interface="action-sheet" cancelText="Mégse" name="defaultCategory" [disabled]="busy()" [ngModel]="draft().defaultCategory" (ngModelChange)="setCategory($event)">
+        @for (category of api.categories(); track category) { <ion-select-option [value]="category">{{ category }}</ion-select-option> }
+      </ion-select>
+      <p class="muted">A webes kézi kiadásoknál ajánljuk fel. A meglévő kiadások és az importált kategóriák változatlanok maradnak.</p>
+      <ion-button expand="block" type="submit" [disabled]="busy() || !changed()">@if (busy()) { <ion-spinner name="crescent" /> } @else { Beállítások mentése }</ion-button>
+      <ion-button expand="block" fill="clear" [disabled]="busy()" (click)="reset()">Alapértékek visszaállítása</ion-button>
+    </form>
+  } @else { <p class="muted">A beállítások nem töltődtek be.</p><ion-button fill="outline" [disabled]="busy()" (click)="reload()">Újrapróbálom</ion-button> }
+</section>
+<section class="surface settings-card"><h2>Fiók</h2><p class="account-email">{{ api.email() }}</p><p class="muted">Ugyanezzel a fiókkal a webes felületen is beléphetsz.</p></section>
+<section class="surface settings-card"><h2>Eredeti bizonylatok</h2><p class="muted">A feltöltött fájlokat a feldolgozás után töröljük. Csak az ellenőrzött kiadások és terméksorok menthetők. Az opcionális fájlmegőrzés egy következő fejlesztés része lesz.</p></section>

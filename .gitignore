@@ -12,6 +12,7 @@ data/
 
 test-images/
 local-config/
+/docs/local/
 .env
 **/__pycache__/
 mobile/src/environments/environment.native.ts

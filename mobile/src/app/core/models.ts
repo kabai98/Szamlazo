@@ -1,4 +1,5 @@
 export interface Session { email: string | null; csrf: string; categories: string[]; }
+export interface AccountSettings { defaultCategory: string; startPage: 'overview' | 'expenses'; }
 export type ItemKind = 'product' | 'discount';
 export interface ExpenseItem {
   name: string;

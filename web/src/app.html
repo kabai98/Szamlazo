@@ -39,6 +39,7 @@
         <button [class.active]="view === 'expenses'" [attr.aria-current]="view === 'expenses' ? 'page' : null" (click)="navigate('expenses')"><span aria-hidden="true">≡</span> Kiadások</button>
         <button [class.active]="view === 'analysis'" [attr.aria-current]="view === 'analysis' ? 'page' : null" (click)="navigate('analysis')"><span aria-hidden="true">▥</span> Elemzés</button>
         <button [class.active]="view === 'products'" [attr.aria-current]="view === 'products' ? 'page' : null" (click)="navigate('products')"><span aria-hidden="true">▤</span> Termékek</button>
+        <button type="button" [class.active]="view === 'settings'" [attr.aria-current]="view === 'settings' ? 'page' : null" (click)="navigate('settings')"><span aria-hidden="true">⚙</span> Beállítások</button>
       </nav>
       <div class="identity">
         <span class="avatar" aria-hidden="true">{{ email.slice(0, 1).toUpperCase() }}</span>
@@ -55,6 +56,7 @@
             @case ('expenses') { <h1>Kiadások</h1><p>Keresd vissza vagy szerkeszd a mentett kiadásokat.</p> }
             @case ('analysis') { <h1>Költéselemzés</h1><p>Kövesd, mire és mely napokon költesz többet.</p> }
             @case ('products') { <h1>Termékek</h1><p>Szűrd a blokkjaid tételeit terméknév és bolt szerint.</p> }
+            @case ('settings') { <h1>Beállítások</h1><p>A fiókod alapértelmezései weben és mobilon.</p> }
           }
         </div>
         <div class="actions">
@@ -63,7 +65,7 @@
         </div>
       </header>
 
-      <div class="month-strip">
+      <div class="month-strip" [hidden]="view === 'settings'">
         <div class="month-picker">
           <button type="button" aria-label="Előző hónap" title="Előző hónap" [disabled]="loading" (click)="shiftMonth(-1)">‹</button>
           <label>{{ monthLabel }}<input type="month" aria-label="Hónap kiválasztása" min="1900-01" max="2099-12" [value]="month" [disabled]="loading" (change)="setMonth($any($event.target).value)"></label>
@@ -74,6 +76,10 @@
 
       @if (error && !editor.open) { <p class="alert" role="alert">{{ error }}</p> }
       @if (message) { <p class="success" role="status">{{ message }}</p> }
+
+      @if (view === 'settings') {
+        <app-account-settings [settings]="settings" [categories]="categories" [email]="email" [busy]="busy" (saved)="saveSettings($event)" (retried)="reloadSettings()" />
+      }
 
       @if (summary; as data) {
         @if (view === 'overview') {

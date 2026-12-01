@@ -1,0 +1,11 @@
+.settings-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr); gap: 24px; align-items: start; }
+.preferences, .settings-info .card { padding: 26px; }
+h2 { font-size: 19px; margin: 0 0 12px; }
+p { color: var(--muted); line-height: 1.65; font-size: 13px; }
+fieldset { padding: 0; border: 0; margin: 24px 0 0; min-width: 0; }
+label { display: block; font-size: 13px; font-weight: 650; margin: 22px 0 8px; }
+select { display: block; width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: white; color: var(--navy); font: inherit; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-top: 26px; }
+.settings-info { display: grid; gap: 20px; }
+.account-email { color: var(--navy); font-weight: 650; overflow-wrap: anywhere; }
+@media (max-width: 850px) { .settings-layout { grid-template-columns: 1fr; } }

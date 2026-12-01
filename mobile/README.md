@@ -59,6 +59,8 @@ A natív app `CapacitorHttp`-val továbbítja a `fetch` kéréseket és multipar
 
 ## Ellenőrzés
 
+A fejléc fogaskerék gombja nyitja a Beállításokat. A kezdőoldal és a kézi kiadások alapértelmezett kategóriája a backendben, fiókonként mentődik; a kezdőoldal új belépéskor vagy újratöltéskor érvényesül. A kézi kategória jelenleg a webes Új kiadás űrlap alapértéke. Az eredeti bizonylatok megőrzése egy következő lépés lesz, ebben a verzióban a feltöltések továbbra is törlődnek feldolgozás után.
+
 ```powershell
 npm.cmd --prefix mobile test
 npm.cmd --prefix mobile run build

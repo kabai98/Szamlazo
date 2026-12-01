@@ -1,0 +1,5 @@
+.settings-card { padding: 22px; margin: 18px 0; }
+h2 { font-size: 19px; margin: 0 0 18px; }
+ion-select { margin: 20px 0; }
+ion-button[type='submit'] { margin-top: 24px; }
+.account-email { color: #284c38; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
