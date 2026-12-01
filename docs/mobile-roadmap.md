@@ -15,10 +15,11 @@ Branch: `feature/ionic-android-app`.
 
 ## 2. Beállítások menü
 
-Tervezett branch: `feature/account-settings`.
+Branch: `feature/account-settings`.
 
 - Felhasználónkénti beállítások az Application DTO/service, Domain és EF Core réteghatárok szerint.
 - Beállítások menü a webes és mobilos felületen.
+- Fiókonként mentett kezdőoldal (Áttekintés/Kiadások) és a kézi kiadások alapértelmezett kategóriája. A meglévő kiadások és az importált kategóriák változatlanok maradnak.
 - Szükséges migráció, alapértékek és fiókelkülönítési tesztek.
 - Az eredeti fájl megőrzésének kapcsolója csak a tényleges tárolás elkészültével legyen elérhető.
 
@@ -39,6 +40,10 @@ Tervezett branch: `feature/receipt-attachments`.
 - Az eredeti dokumentum megnyitása a kiadás mellett weben és mobilon.
 - Egyértelmű törlés és megőrzési szabály; a kiadás és a fájl törlésének kapcsolata legyen látható.
 - Árva fájlok takarítása, letöltési/törlési jogosultság és mobilos megnyitás tesztelése.
+
+## 5. OCR finomítása – legutolsó lépés
+
+Az OCR pontosságát és a termék–ár párosítást csak a fenti funkciók után finomítjuk. A Beállítások, fájlmegőrzés és bizonylatkezelés fejlesztése közben a felismerési algoritmus változatlan marad.
 
 ## Jelenlegi tárolás
 

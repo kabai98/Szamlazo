@@ -62,7 +62,7 @@ public sealed class ExpenseValidationTests
     {
         await using var fixture = await DatabaseFixture.CreateAsync();
         var migrator = fixture.Db.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>();
-        var previous = fixture.Db.Database.GetMigrations().Reverse().Skip(1).First();
+        const string previous = "20261121230437_AddReceiptPaymentAndQuantities";
         await migrator.MigrateAsync(previous);
         await fixture.Db.Database.ExecuteSqlRawAsync("""
             INSERT INTO Expenses (OwnerId, Id, Merchant, Date, AmountMinor, Category, Source)

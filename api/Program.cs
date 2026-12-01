@@ -8,6 +8,7 @@ using Szamlazo.Api.Controllers;
 using Szamlazo.Api.Errors;
 using Szamlazo.Api.Security;
 using Szamlazo.Application.Services;
+using Szamlazo.Application.Settings;
 using Szamlazo.Infrastructure;
 using Szamlazo.Infrastructure.Persistence;
 
@@ -18,6 +19,7 @@ var keys = Directory.CreateDirectory(Path.Combine(storage, "keys"));
 
 builder.Services.AddInfrastructure(storage);
 builder.Services.AddScoped<LedgerService>();
+builder.Services.AddScoped<AccountSettingsService>();
 builder.Services.AddDataProtection().PersistKeysToFileSystem(keys).SetApplicationName("Szamlazo");
 builder.Services.AddAuthorization();
 builder.Services.ConfigureApplicationCookie(options =>
@@ -76,3 +78,5 @@ app.MapControllers();
 app.Map("/api/{**path}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");
 app.Run();
+
+public partial class Program { }

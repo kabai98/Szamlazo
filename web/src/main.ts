@@ -2,9 +2,11 @@ import { Component, ChangeDetectorRef, ElementRef, ViewChild, inject } from '@an
 import { NgTemplateOutlet } from '@angular/common';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+import { AccountSettingsComponent } from './settings/account-settings.component';
+import { AccountSettings, DEFAULT_ACCOUNT_SETTINGS } from './settings/account-settings.model';
 
 type Source = 'manual' | 'pdf' | 'image' | 'spreadsheet';
-type View = 'overview' | 'expenses' | 'analysis' | 'products';
+type View = 'overview' | 'expenses' | 'analysis' | 'products' | 'settings';
 type Dialog = 'expense' | 'import' | 'budget';
 interface Item { name: string; amount: number | null; quantity?: number; unit?: string; unitPrice?: number; kind?: 'product' | 'discount'; }
 interface Expense {
@@ -39,7 +41,7 @@ interface Summary {
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, NgTemplateOutlet, AccountSettingsComponent],
   templateUrl: './app.html',
 })
 class App {
@@ -60,6 +62,7 @@ class App {
   summary: Summary | null = null;
   month = this.dateFormat.format(new Date()).slice(0, 7);
   view: View = 'overview';
+  settings: AccountSettings | null = null;
   dialog: Dialog = 'expense';
   editing = false;
   deleteTarget: Expense | null = null;
@@ -193,6 +196,7 @@ class App {
       this.email = null;
       this.message = '';
       this.view = 'overview';
+      this.settings = null;
       this.productQuery = '';
       this.productMerchant = '';
       this.authMode = 'login';
@@ -293,7 +297,7 @@ class App {
   private newRow(): Expense {
     const today = this.dateFormat.format(new Date());
     return { id: crypto.randomUUID(), merchant: '', date: today.startsWith(this.month) ? today : this.month + '-01',
-      amount: null, category: 'Egyéb', source: 'manual', items: [] };
+      amount: null, category: this.settings?.defaultCategory ?? DEFAULT_ACCOUNT_SETTINGS.defaultCategory, source: 'manual', items: [] };
   }
 
   private productWords(value: string): string[] {
@@ -322,6 +326,23 @@ class App {
     this.email = session.email;
     this.categories = session.categories;
     this.csrf = session.csrf;
+    this.settings = null;
+    if (this.email) {
+      this.settings = await this.request<AccountSettings>('/settings');
+      this.view = this.settings.startPage;
+    }
+  }
+
+  async saveSettings(settings: AccountSettings): Promise<void> {
+    await this.action(async () => {
+      await this.request('/settings', 'PUT', settings);
+      this.settings = { ...settings };
+      this.message = 'A beállításokat elmentettük.';
+    });
+  }
+
+  async reloadSettings(): Promise<void> {
+    await this.action(async () => { this.settings = await this.request<AccountSettings>('/settings'); });
   }
 
   private async refresh(): Promise<void> {
@@ -379,7 +400,7 @@ class App {
       const fallback = response.status === 429 ? 'Túl sok kérés érkezett. Próbáld újra később.'
         : response.status === 413 ? 'A fájl túl nagy. Legfeljebb 12 MB tölthető fel.'
           : response.status === 401 ? 'A munkamenet lejárt. Jelentkezz be újra.' : 'A művelet sikertelen. Próbáld újra.';
-      throw new Error(problem.message ?? fallback);
+      throw new Error(problem.message ?? problem.detail ?? problem.title ?? fallback);
     }
     return (response.status === 204 ? undefined : await response.json()) as T;
   }

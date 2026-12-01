@@ -145,6 +145,22 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Szamlazo.Domain.Entities.AccountSettings", b =>
+                {
+                    b.Property<string>("OwnerId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DefaultCategory")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("StartPage")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("OwnerId");
+
+                    b.ToTable("AccountSettings");
+                });
+
             modelBuilder.Entity("Szamlazo.Domain.Entities.Budget", b =>
                 {
                     b.Property<string>("OwnerId")
@@ -311,6 +327,15 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
                     b.HasOne("Szamlazo.Infrastructure.Identity.Account", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.AccountSettings", b =>
+                {
+                    b.HasOne("Szamlazo.Infrastructure.Identity.Account", null)
+                        .WithOne()
+                        .HasForeignKey("Szamlazo.Domain.Entities.AccountSettings", "OwnerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

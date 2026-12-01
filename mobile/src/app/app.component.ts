@@ -7,13 +7,14 @@ import { matchesProduct } from './core/expense-validation';
 import type { Dashboard } from './core/models';
 import { AuthComponent } from './auth/auth.component';
 import { ScanComponent } from './scan/scan.component';
+import { AccountSettingsComponent } from './settings/account-settings.component';
 
-type Tab = 'overview' | 'scan' | 'expenses';
+type Tab = 'overview' | 'scan' | 'expenses' | 'settings';
 
 @Component({
   selector: 'app-root',
   imports: [FormsModule, IonApp, IonContent, IonHeader, IonToolbar, IonTitle,
-    IonButton, IonIcon, IonSpinner, IonInput, AuthComponent, ScanComponent],
+    IonButton, IonIcon, IonSpinner, IonInput, AuthComponent, ScanComponent, AccountSettingsComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {
@@ -58,7 +59,7 @@ export class AppComponent {
     this.error.set('');
     try {
       await this.api.restoreSession();
-      if (this.api.email()) await this.refresh();
+      if (this.api.email()) await this.onAuthenticated();
     } catch (error) {
       this.error.set(this.errorMessage(error));
     } finally {
@@ -81,6 +82,22 @@ export class AppComponent {
       if (request === this.request) this.error.set(this.errorMessage(error));
     } finally {
       if (request === this.request) this.loading.set(false);
+    }
+  }
+
+  async onAuthenticated(): Promise<void> {
+    this.busy.set(true);
+    let settingsError = '';
+    try {
+      try { await this.api.loadSettings(); }
+      catch (error) { settingsError = this.errorMessage(error); }
+      if (!this.api.email()) return;
+      this.tab.set(this.photos.restoredFile() ? 'scan' : this.api.settings()?.startPage ?? 'overview');
+      await this.refresh();
+      // Preferences failing to load must not turn a successful login into a blank screen.
+      if (settingsError) this.error.set(settingsError);
+    } finally {
+      this.busy.set(false);
     }
   }
 

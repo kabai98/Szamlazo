@@ -16,6 +16,7 @@ public static class DependencyInjection
         var connectionString = new SqliteConnectionStringBuilder { DataSource = Path.Combine(storage, "ledger.db") }.ToString();
         services.AddDbContext<LedgerDb>(options => options.UseSqlite(connectionString));
         services.AddScoped<ILedgerStore, EfLedgerStore>();
+        services.AddScoped<IAccountSettingsStore, EfAccountSettingsStore>();
         services.AddSingleton<ExternalToolRunner>();
         services.AddSingleton<ImageOcrService>();
         services.AddSingleton<PdfTextReader>();

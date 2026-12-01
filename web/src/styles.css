@@ -11,6 +11,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
+.month-strip[hidden] { display: none; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }
@@ -223,7 +224,7 @@ th small { display: block; color: var(--muted); font-weight: 500; margin-top: .1
   .workspace { display: block; }
   .sidebar { position: static; height: auto; display: grid; grid-template-columns: 1fr auto; row-gap: .7rem; padding: .7rem; }
   .sidebar .brand { padding: 0; }
-  .sidebar nav { grid-row: 2; grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+  .sidebar nav { grid-row: 2; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); margin: 0; }
   .sidebar nav button { justify-content: center; padding: .55rem .2rem; gap: .3rem; font-size: .8rem; }
   .identity { grid-row: 1; grid-column: 2; margin: 0; padding: 0; border: 0; }
   .identity-email { display: none; }

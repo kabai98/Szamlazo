@@ -10,6 +10,7 @@ public sealed class LedgerDb(DbContextOptions<LedgerDb> options) : IdentityDbCon
 {
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<Budget> Budgets => Set<Budget>();
+    public DbSet<AccountSettings> AccountSettings => Set<AccountSettings>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -30,5 +31,10 @@ public sealed class LedgerDb(DbContextOptions<LedgerDb> options) : IdentityDbCon
         });
 
         model.Entity<Budget>().HasKey(budget => new { budget.OwnerId, budget.Month });
+
+        var settings = model.Entity<AccountSettings>();
+        settings.HasKey(value => value.OwnerId);
+        settings.HasOne<Account>().WithOne().HasForeignKey<AccountSettings>(value => value.OwnerId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

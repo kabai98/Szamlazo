@@ -1,16 +1,20 @@
 <ion-app>
   <ion-header class="ion-no-border"><ion-toolbar>
     <ion-title><span class="wordmark">számlázó<span class="brand-dot">.</span></span></ion-title>
-    @if (api.email()) { <ion-button slot="end" fill="clear" [disabled]="busy()" aria-label="Kijelentkezés" (click)="logout()"><ion-icon name="log-out-outline" /></ion-button> }
+    @if (api.email()) {
+      <ion-button slot="end" fill="clear" [disabled]="busy()" aria-label="Beállítások" [attr.aria-current]="tab() === 'settings' ? 'page' : null" (click)="chooseTab('settings')"><ion-icon name="settings-outline" /></ion-button>
+      <ion-button slot="end" fill="clear" [disabled]="busy()" aria-label="Kijelentkezés" (click)="logout()"><ion-icon name="log-out-outline" /></ion-button>
+    }
   </ion-toolbar></ion-header>
   <ion-content [fullscreen]="false">
     <main class="app-shell" [class.auth-shell]="!api.email()">
       @if (!ready()) { <div class="working"><ion-spinner /><p>Kapcsolódás…</p></div> }
       @else {
         @if (error()) { <div class="notice error" role="alert">{{ error() }} <ion-button size="small" fill="clear" (click)="initialize()">Újrapróbálom</ion-button></div> }
-        @if (!api.email()) { <app-auth (authenticated)="refresh()" /> }
+        @if (!api.email()) { <app-auth (authenticated)="onAuthenticated()" /> }
         @else {
           @if (message()) { <p class="notice success" role="status">{{ message() }}</p> }
+          @if (tab() === 'settings') { <app-account-settings (busyChange)="busy.set($event)" /> }
           <section [hidden]="tab() !== 'overview'">
             <div class="section-heading"><div><p class="eyebrow">TISZTÁBB KÉP A PÉNZEDRŐL</p><h1>Minden apró számít.</h1></div></div>
             <p class="muted intro">Egy helyen a vásárlásaid, egészen a termékekig.</p>

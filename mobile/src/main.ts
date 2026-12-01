@@ -5,12 +5,12 @@ import { provideIonicAngular } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { cameraOutline, imagesOutline, homeOutline, receiptOutline, logOutOutline,
   arrowBackOutline, addOutline, trashOutline, checkmarkCircleOutline, walletOutline,
-  arrowForwardOutline, refreshOutline, scanOutline, closeOutline } from 'ionicons/icons';
+  arrowForwardOutline, refreshOutline, scanOutline, closeOutline, settingsOutline } from 'ionicons/icons';
 import { AppComponent } from './app/app.component';
 
 addIcons({ cameraOutline, imagesOutline, homeOutline, receiptOutline, logOutOutline,
   arrowBackOutline, addOutline, trashOutline, checkmarkCircleOutline, walletOutline,
-  arrowForwardOutline, refreshOutline, scanOutline, closeOutline });
+  arrowForwardOutline, refreshOutline, scanOutline, closeOutline, settingsOutline });
 
 bootstrapApplication(AppComponent, {
   providers: [provideZoneChangeDetection(), provideRouter([]), provideIonicAngular({ mode: 'md' })],
