@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Szamlazo.Application.Contracts;
 using Szamlazo.Domain.Entities;
+using Szamlazo.Application.Services;
 
 namespace Szamlazo.Infrastructure.Persistence;
 
@@ -22,6 +23,9 @@ internal sealed class EfLedgerStore(LedgerDb db) : ILedgerStore
         var identifiers = expenses.Select(expense => expense.Id).ToArray();
         await using var transaction = await db.Database.BeginTransactionAsync(token);
 
+        if (await db.Expenses.AnyAsync(expense => expense.OwnerId == owner && identifiers.Contains(expense.Id) && expense.HouseholdId != null, token))
+            throw new LedgerRequestException("Ez az azonosító már egy közös kiadáshoz tartozik. A cél utólag nem változtatható.");
+
         // The client retains these identifiers when retrying a save.
         var saved = await db.Expenses.Where(expense => expense.OwnerId == owner && identifiers.Contains(expense.Id))
             .Select(expense => expense.Id).ToHashSetAsync(token);
@@ -32,7 +36,7 @@ internal sealed class EfLedgerStore(LedgerDb db) : ILedgerStore
 
     public async Task<bool> UpdateAsync(Expense updated, CancellationToken token)
     {
-        var expense = await db.Expenses.FindAsync([updated.OwnerId, updated.Id], token);
+        var expense = await db.Expenses.SingleOrDefaultAsync(value => value.OwnerId == updated.OwnerId && value.Id == updated.Id && value.HouseholdId == null, token);
         if (expense is null)
             return false;
 
@@ -50,7 +54,7 @@ internal sealed class EfLedgerStore(LedgerDb db) : ILedgerStore
 
     public async Task<bool> DeleteAsync(string owner, Guid id, CancellationToken token)
     {
-        var expense = await db.Expenses.FindAsync([owner, id], token);
+        var expense = await db.Expenses.SingleOrDefaultAsync(value => value.OwnerId == owner && value.Id == id && value.HouseholdId == null, token);
         if (expense is null)
             return false;
 
@@ -74,5 +78,5 @@ internal sealed class EfLedgerStore(LedgerDb db) : ILedgerStore
     }
 
     private IQueryable<Expense> ForPeriod(string owner, DateOnly start, DateOnly end) =>
-        db.Expenses.AsNoTracking().Where(expense => expense.OwnerId == owner && expense.Date >= start && expense.Date < end);
+        db.Expenses.AsNoTracking().Where(expense => expense.OwnerId == owner && expense.HouseholdId == null && expense.Date >= start && expense.Date < end);
 }

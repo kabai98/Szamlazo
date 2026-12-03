@@ -23,21 +23,58 @@
     </div>
   </aside>
   <main class="content">
+    <div class="household-switcher">
+      <label
+        >Nézet
+        <select
+          aria-label="Személyes vagy háztartási kiadások"
+          [value]="households.selected()?.id ?? ''"
+          [disabled]="editor.busy()"
+          (change)="selectHousehold($any($event.target).value)"
+        >
+          <option value="">Személyes kiadásaim</option>
+          @for (household of households.choices(); track household.id) {
+          <option [value]="household.id">{{ household.name }}</option>
+          }
+        </select>
+      </label>
+      @if (households.selected(); as selected) {
+      <span class="pill">Közös · {{ selected.name }}{{ selected.role === 'viewer' ? ' · Csak megtekintés' : '' }}</span>
+      } @else { <span class="muted">Ezt csak te látod.</span> }
+      <a routerLink="/households" class="text-button">Háztartások kezelése →</a>
+    </div>
+    @if (households.error()) {
+    <p class="alert" role="alert">
+      {{ households.error() }}
+      <button type="button" class="text-button" (click)="households.reload()">Újratöltés</button>
+    </p>
+    }
+
     <header class="page-header">
       <div>
         <h1>{{ page().label }}</h1>
         <p>{{ page().description }}</p>
       </div>
       <div class="actions">
-        <button type="button" class="secondary" [disabled]="editor.busy()" (click)="editor.open('import')">
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="editor.busy() || !ledger.canWrite()"
+          (click)="editor.open('import')"
+        >
           <span aria-hidden="true">↑</span> Importálás
         </button>
-        <button type="button" class="primary" [disabled]="editor.busy()" (click)="editor.open('expense')">
+        <button
+          type="button"
+          class="primary"
+          [disabled]="editor.busy() || !ledger.canWrite()"
+          (click)="editor.open('expense')"
+        >
           <span aria-hidden="true">+</span> Új kiadás
         </button>
       </div>
     </header>
-    @if (page().path !== '/settings') {
+    @if (page().path !== '/settings' && page().path !== '/households') {
     <div class="month-strip">
       <div class="month-picker">
         <button

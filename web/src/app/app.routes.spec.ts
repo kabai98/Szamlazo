@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from './app.routes';
 import { ApiClient } from './core/api-client';
 import { SessionData } from './core/session-data';
+import { HouseholdData } from './core/household-data';
 
 describe('Page navigation', () => {
   let session: SessionData;
@@ -13,6 +14,17 @@ describe('Page navigation', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
+        {
+          provide: HouseholdData,
+          useValue: {
+            choices: signal([]),
+            selected: signal(null),
+            error: signal(''),
+            canWrite: signal(true),
+            scopeKey: signal('personal'),
+            reload: vi.fn().mockResolvedValue(undefined),
+          },
+        },
         {
           provide: ApiClient,
           useValue: {

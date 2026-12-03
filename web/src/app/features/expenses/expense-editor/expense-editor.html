@@ -20,7 +20,21 @@
   </header>
   <form (ngSubmit)="save()">
     <div class="editor-body">
-      @if (error()) {
+      @if (readOnly) {
+      <p class="form-hint">Ezt a közös kiadást megtekintheted. Szerkeszteni a rögzítő tag vagy egy tulajdonos tudja.</p>
+      } @if (!editing && dialog !== 'budget') {
+      <label
+        >Mentés helye
+        <select name="targetHouseholdId" [(ngModel)]="targetHouseholdId" [disabled]="busy()">
+          <option value="">Személyes kiadásaim</option>
+          @for (household of ledger.households.choices(); track household.id) { @if (household.role !== 'viewer') {
+          <option [value]="household.id">{{ household.name }} · Közös</option>
+          } }
+        </select>
+      </label>
+      } @else {
+      <p class="form-hint">Mentés helye: {{ targetLabel }}. A meglévő kiadás célja nem változtatható meg.</p>
+      } @if (error()) {
       <p class="alert" role="alert">{{ error() }}</p>
       } @if (deleteTarget) {
       <p>Törlöd ezt a kiadást? <strong>{{ deleteTarget.merchant }} · {{ money(deleteTarget.amount) }}</strong></p>
@@ -69,7 +83,7 @@
         }
         <div class="drafts">
           @for (row of rows; track row.id; let index = $index) {
-          <fieldset class="draft">
+          <fieldset class="draft" [disabled]="readOnly || busy()">
             <legend>{{ rows.length > 1 ? (index + 1) + '. kiadás' : 'Kiadás adatai' }}</legend>
             <div class="fields">
               <label class="wide"
@@ -197,7 +211,7 @@
     </div>
 
     <footer class="editor-footer">
-      @if (editing && !deleteTarget && rows[0]) {
+      @if (editing && !readOnly && !deleteTarget && rows[0]) {
       <button
         type="button"
         class="text-button negative footer-start"
@@ -224,6 +238,7 @@
       >
         Mégse
       </button>
+      @if (!readOnly) {
       <button
         type="submit"
         [class]="deleteTarget ? 'danger' : 'primary'"
@@ -231,6 +246,7 @@
       >
         {{ busy() ? 'Folyamatban…' : deleteTarget ? 'Kiadás törlése' : 'Mentés' }}
       </button>
+      }
     </footer>
   </form>
 </dialog>

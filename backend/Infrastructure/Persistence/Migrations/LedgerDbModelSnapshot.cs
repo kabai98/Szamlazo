@@ -195,6 +195,9 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("HouseholdId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Merchant")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -211,9 +214,103 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
 
                     b.HasKey("OwnerId", "Id");
 
+                    b.HasIndex("HouseholdId", "Date");
+
+                    b.HasIndex("HouseholdId", "Id")
+                        .IsUnique();
+
                     b.HasIndex("OwnerId", "Date");
 
                     b.ToTable("Expenses");
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.Household", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Households");
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.HouseholdBudget", b =>
+                {
+                    b.Property<Guid>("HouseholdId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Month")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("AmountMinor")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("HouseholdId", "Month");
+
+                    b.ToTable("HouseholdBudgets");
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.HouseholdInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AcceptedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ClosedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("HouseholdId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("HouseholdId", "ExpiresAtUtc");
+
+                    b.ToTable("HouseholdInvitations");
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.HouseholdMembership", b =>
+                {
+                    b.Property<Guid>("HouseholdId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AccountId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("HouseholdId", "AccountId");
+
+                    b.HasIndex("AccountId", "HouseholdId");
+
+                    b.ToTable("HouseholdMemberships");
                 });
 
             modelBuilder.Entity("Szamlazo.Infrastructure.Identity.Account", b =>
@@ -342,6 +439,11 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Szamlazo.Domain.Entities.Expense", b =>
                 {
+                    b.HasOne("Szamlazo.Domain.Entities.Household", null)
+                        .WithMany()
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.OwnsMany("Szamlazo.Domain.Entities.ExpenseItem", "Items", b1 =>
                         {
                             b1.Property<string>("OwnerId")
@@ -381,6 +483,44 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.HouseholdBudget", b =>
+                {
+                    b.HasOne("Szamlazo.Domain.Entities.Household", null)
+                        .WithMany()
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.HouseholdInvitation", b =>
+                {
+                    b.HasOne("Szamlazo.Domain.Entities.Household", null)
+                        .WithMany()
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.HouseholdMembership", b =>
+                {
+                    b.HasOne("Szamlazo.Infrastructure.Identity.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Szamlazo.Domain.Entities.Household", null)
+                        .WithMany("Members")
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.Household", b =>
+                {
+                    b.Navigation("Members");
                 });
 #pragma warning restore 612, 618
         }

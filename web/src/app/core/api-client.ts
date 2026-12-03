@@ -2,6 +2,15 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
+export class ApiRequestError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
   private readonly http = inject(HttpClient);
@@ -26,7 +35,10 @@ export class ApiClient {
               : error.status === 401
                 ? 'A munkamenet lejárt. Jelentkezz be újra.'
                 : 'A művelet sikertelen. Próbáld újra.';
-      throw new Error(error.error?.message ?? error.error?.detail ?? error.error?.title ?? fallback);
+      throw new ApiRequestError(
+        error.status,
+        error.error?.message ?? error.error?.detail ?? error.error?.title ?? fallback,
+      );
     }
   }
 }

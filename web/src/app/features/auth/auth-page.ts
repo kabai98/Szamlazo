@@ -38,7 +38,10 @@ export class AuthPage {
     try {
       await this.session.authenticate(this.mode(), this.credentials);
       this.credentials.password = '';
-      await this.router.navigateByUrl('/' + (this.session.settings()?.startPage ?? 'overview'));
+      const destination =
+        this.session.pendingInvitationUrl() || '/' + (this.session.settings()?.startPage ?? 'overview');
+      this.session.pendingInvitationUrl.set('');
+      await this.router.navigateByUrl(destination);
     } catch (error) {
       this.error.set(errorText(error));
     } finally {

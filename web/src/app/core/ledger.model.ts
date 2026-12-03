@@ -18,6 +18,9 @@ export interface Expense {
   items: Item[];
   paymentMethod?: string;
   transactionTime?: string;
+  householdId?: string;
+  recordedBy?: string;
+  canEdit?: boolean;
 }
 export interface ProductLine {
   item: Item;

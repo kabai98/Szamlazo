@@ -34,6 +34,10 @@ Webes ellenőrzés: `npm.cmd --prefix web test`, `npm.cmd --prefix web run forma
 
 A **Beállítások** menüben fiókonként kiválasztható a belépés utáni kezdőoldal és az új, kézzel felvett kiadások alapértelmezett kategóriája. A beállítások weben és mobilon ugyanahhoz a fiókhoz tartoznak; a kezdőoldal új belépéskor vagy az alkalmazás újratöltésekor érvényesül. Az importált és a már mentett kategóriák változatlanok maradnak. Az eredeti fájlok megőrzése külön, későbbi fejlesztési lépés.
 
+## Háztartások
+
+A közös költések használatát, jogosultságait és a migráció tudnivalóit a [háztartások útmutatója](docs/households.md) írja le. A webes **Háztartások** menüben hívhatsz meg tagokat; a nézetválasztóval külön kezelheted a személyes és közös kiadásokat, kereteket és kimutatásokat.
+
 ## Importálás
 
 A helyi valódi tesztblokk a `test-images/spar-real-receipt.jfif` fájlban található, ha a mintát bemásoltad. A könyvtár Gitből és Docker-buildből kizárt. A blokktételekhez az import mennyiséget, mértékegységet és egységárat is átadhat, a tranzakcióhoz fizetési módot és időpontot. Ezeket új EF Core-migráció tárolja, a korábbi rekordoknál opcionális mezőként.

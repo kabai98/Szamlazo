@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Szamlazo.Domain.Entities;
 using Szamlazo.Domain.Enums;
 using Szamlazo.Infrastructure.Identity;
+using Szamlazo.Infrastructure.Persistence.Households;
 
 namespace Szamlazo.Infrastructure.Persistence;
 
@@ -11,10 +12,15 @@ public sealed class LedgerDb(DbContextOptions<LedgerDb> options) : IdentityDbCon
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<Budget> Budgets => Set<Budget>();
     public DbSet<AccountSettings> AccountSettings => Set<AccountSettings>();
+    public DbSet<Household> Households => Set<Household>();
+    public DbSet<HouseholdMembership> HouseholdMemberships => Set<HouseholdMembership>();
+    public DbSet<HouseholdInvitation> HouseholdInvitations => Set<HouseholdInvitation>();
+    public DbSet<HouseholdBudget> HouseholdBudgets => Set<HouseholdBudget>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
         base.OnModelCreating(model);
+        model.ConfigureHouseholds();
 
         var expenses = model.Entity<Expense>();
         expenses.HasKey(expense => new { expense.OwnerId, expense.Id });

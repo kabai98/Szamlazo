@@ -35,12 +35,15 @@ describe('Expense editing and import review', () => {
             monthLabel: signal('2026. december'),
             summary: signal({ budget: 10000 }),
             message: signal(''),
+            households: { choices: signal([]), selected: signal(null), select: vi.fn() },
+            apiPath: (path: string, id: string | null) => (id ? '/households/' + id + path : path),
             refresh,
           },
         },
         {
           provide: SessionData,
           useValue: {
+            email: signal('editor@example.test'),
             categories: signal(['Egyéb', 'Élelmiszer']),
             settings: signal({ defaultCategory: 'Élelmiszer' }),
           },
@@ -120,5 +123,21 @@ describe('Expense editing and import review', () => {
     expect(request).toHaveBeenLastCalledWith('/expenses', 'POST', editor.rows);
     expect(editor.rows[0].merchant).toBe('Javított bolt');
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it('never sends a mutation for a shared expense marked read-only', async () => {
+    const fixture = TestBed.createComponent(ExpenseEditor);
+    await fixture.whenStable();
+    fixture.componentInstance.open('expense', { ...row, canEdit: false, householdId: 'household-one' });
+    await fixture.componentInstance.save();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('keeps the original household as the save destination', async () => {
+    const fixture = TestBed.createComponent(ExpenseEditor);
+    await fixture.whenStable();
+    fixture.componentInstance.open('expense', { ...row, householdId: 'household-one' });
+    await fixture.componentInstance.save();
+    expect(request.mock.calls[0][0]).toBe('/households/household-one/expenses/existing-expense');
   });
 });

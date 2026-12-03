@@ -79,9 +79,14 @@ public sealed class AccountSettingsTests
         var migrator = fixture.Db.GetService<IMigrator>();
         const string previous = "20261122200113_AddExpenseItemKind";
         await migrator.MigrateAsync(previous);
-        var ledger = new LedgerService(fixture.Provider.GetRequiredService<ILedgerStore>());
-        await ledger.SaveExpensesAsync("owner", [new(Guid.NewGuid(), "Meglévő bolt", new(2026, 11, 1),
-            400, "Élelmiszer", ExpenseSource.Manual, [new("Tej", 500), new("Akció", -100, Kind: ExpenseItemKind.Discount)])], default);
+        // Seed the historical schema directly: the current EF model includes later columns.
+        await fixture.Db.Database.ExecuteSqlRawAsync("""
+            INSERT INTO Expenses (OwnerId, Id, Merchant, Date, AmountMinor, Category, Source)
+            VALUES ('owner', '00000000-0000-0000-0000-000000000001', 'Meglévő bolt', '2026-11-01', 40000, 'Élelmiszer', 'manual');
+            INSERT INTO ExpenseItem (OwnerId, ExpenseId, Id, Name, AmountMinor, Kind)
+            VALUES ('owner', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'Tej', 50000, 0),
+                   ('owner', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'Akció', -10000, 1);
+            """);
 
         await DatabaseSetup.MigrateAsync(fixture.Db);
         await fixture.Service.SaveAsync("owner", new("Egészség", StartPage.Expenses), default);
@@ -89,6 +94,7 @@ public sealed class AccountSettingsTests
         await DatabaseSetup.MigrateAsync(fixture.Db);
         fixture.Db.ChangeTracker.Clear();
 
+        var ledger = new LedgerService(fixture.Provider.GetRequiredService<ILedgerStore>());
         var expense = Assert.Single((await ledger.GetDashboardAsync("owner", "2026-11", default)).Expenses);
         Assert.Equal(400m, expense.Amount);
         Assert.Equal(2, expense.Items.Count);

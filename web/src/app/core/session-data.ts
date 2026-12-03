@@ -11,6 +11,7 @@ export class SessionData {
   readonly categories = signal<string[]>([]);
   readonly settings = signal<AccountSettings | null>(null);
   readonly error = signal('');
+  readonly pendingInvitationUrl = signal('');
 
   constructor() {
     effect(() => {

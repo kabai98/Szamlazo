@@ -23,6 +23,21 @@ export const routes: Routes = [
     canActivateChild: [authenticated],
     loadComponent: () => import('./layout/workspace').then((m) => m.Workspace),
     children: [
+      {
+        path: 'households/join',
+        title: 'Meghívás elfogadása · Számlázó',
+        loadComponent: () => import('./features/households/join-household').then((m) => m.JoinHousehold),
+      },
+      {
+        path: 'households',
+        title: 'Háztartások · Számlázó',
+        loadComponent: () => import('./features/households/households').then((m) => m.Households),
+      },
+      {
+        path: 'households/:id',
+        title: 'Háztartás kezelése · Számlázó',
+        loadComponent: () => import('./features/households/households').then((m) => m.Households),
+      },
       { path: '', pathMatch: 'full', redirectTo: () => inject(SessionData).settings()?.startPage ?? 'overview' },
       {
         path: 'overview',

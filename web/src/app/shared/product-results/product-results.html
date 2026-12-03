@@ -25,6 +25,7 @@
         <th scope="row">{{ line.item.name }}</th>
         <td>
           <button type="button" class="entry" (click)="selected.emit(line.expense)">{{ line.expense.merchant }}</button>
+          @if (line.expense.recordedBy) { <small>Rögzítette: {{ line.expense.recordedBy }}</small> }
         </td>
         <td>{{ shortDate(line.expense.date) }}</td>
         <td class="right total">{{ money(line.item.amount) }}</td>

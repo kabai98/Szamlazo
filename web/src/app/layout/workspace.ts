@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
+import { HouseholdData } from '../core/household-data';
 import { SessionData, errorText } from '../core/session-data';
 import { LedgerData } from '../core/ledger-data';
 import { ExpenseEditor } from '../features/expenses/expense-editor/expense-editor';
@@ -15,6 +16,7 @@ import { EditorCommands } from '../features/expenses/expense-editor/editor-comma
 export class Workspace {
   readonly session = inject(SessionData);
   readonly ledger = inject(LedgerData);
+  readonly households = inject(HouseholdData);
   readonly editor = inject(EditorCommands);
   private readonly router = inject(Router);
   readonly signingOut = signal(false);
@@ -27,6 +29,12 @@ export class Workspace {
     { initialValue: this.router.url },
   );
   readonly pages = [
+    {
+      path: '/households',
+      label: 'Háztartások',
+      icon: '⌂',
+      description: 'Közös háztartások, tagok és meghívók kezelése.',
+    },
     { path: '/overview', label: 'Áttekintés', icon: '▦', description: 'Kiadásaid és havi költségkereted egy helyen.' },
     {
       path: '/expenses',
@@ -49,10 +57,18 @@ export class Workspace {
     },
     { path: '/settings', label: 'Beállítások', icon: '⚙', description: 'A fiókod alapértelmezései weben és mobilon.' },
   ];
-  readonly page = computed(() => this.pages.find((page) => this.url().split('?')[0] === page.path) ?? this.pages[0]);
+  readonly page = computed(
+    () =>
+      this.pages.find(
+        (page) =>
+          this.url().split('?')[0] === page.path ||
+          (page.path === '/households' && this.url().startsWith('/households/')),
+      ) ?? this.pages[0],
+  );
 
-  constructor() {
-    void this.ledger.refresh();
+  selectHousehold(id: string): void {
+    if (this.editor.busy()) return;
+    this.households.select(this.households.choices().find((value) => value.id === id) ?? null);
   }
   async logout(): Promise<void> {
     if (this.editor.busy() || this.signingOut()) return;
