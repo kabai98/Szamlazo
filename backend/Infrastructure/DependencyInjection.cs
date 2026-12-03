@@ -6,6 +6,7 @@ using Szamlazo.Application.Contracts;
 using Szamlazo.Infrastructure.Identity;
 using Szamlazo.Infrastructure.Importing;
 using Szamlazo.Infrastructure.Persistence;
+using Szamlazo.Infrastructure.Persistence.Households;
 
 namespace Szamlazo.Infrastructure;
 
@@ -17,6 +18,8 @@ public static class DependencyInjection
         services.AddDbContext<LedgerDb>(options => options.UseSqlite(connectionString));
         services.AddScoped<ILedgerStore, EfLedgerStore>();
         services.AddScoped<IAccountSettingsStore, EfAccountSettingsStore>();
+        services.AddScoped<IHouseholdStore, EfHouseholdStore>();
+        services.AddScoped<IHouseholdLedgerStore, EfHouseholdLedgerStore>();
         services.AddSingleton<ExternalToolRunner>();
         services.AddSingleton<ImageOcrService>();
         services.AddSingleton<PdfTextReader>();

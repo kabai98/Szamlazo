@@ -19,7 +19,10 @@
   <div class="empty">
     <p>{{ query() ? 'Nincs ilyen találat.' : 'Ehhez a hónaphoz még nincs kiadás.' }}</p>
     @if (!query()) {
-    <button type="button" class="text-button" (click)="editor.open('expense')">Első kiadás rögzítése →</button> }
+    <button type="button" class="text-button" [disabled]="!ledger.canWrite()" (click)="editor.open('expense')">
+      Első kiadás rögzítése →
+    </button>
+    }
   </div>
   }
 </section>

@@ -1,0 +1,160 @@
+@if (error()) {
+<p class="alert" role="alert">
+  {{ error() }} <button type="button" class="text-button" [disabled]="busy()" (click)="retry()">Újratöltés</button>
+</p>
+} @if (message()) {
+<p class="success" role="status">{{ message() }}</p>
+} @if (loading()) {
+<p role="status">Háztartások betöltése…</p>
+} @if (detail(); as household) {
+<a routerLink="/households" class="text-button">← Összes háztartás</a>
+<section class="card household-heading">
+  <div>
+    <h2>{{ household.name }}</h2>
+    <p>{{ roles[household.role] }} · {{ household.members.length }} tag</p>
+  </div>
+  <button class="primary" type="button" [disabled]="busy()" (click)="openLedger(household)">Közös kiadások →</button>
+</section>
+<p class="form-hint">
+  A tulajdonos minden közös tételt kezelhet. A tag a saját kiadásait szerkesztheti és keretet állíthat. A megtekintő
+  csak olvashat. A személyes kiadásait senki nem osztja meg automatikusan.
+</p>
+@if (household.role === 'owner') {
+<section class="card household-panel">
+  <h2>Háztartás neve</h2>
+  <form class="inline-form" (submit)="$event.preventDefault(); rename()">
+    <label>Új név<input [formField]="renameForm.name" /></label>
+    <button class="secondary" type="submit" [disabled]="busy() || renameForm().invalid()">Átnevezés</button>
+  </form>
+</section>
+}
+<section class="card household-panel">
+  <h2>Tagok</h2>
+  <ul class="member-list">
+    @for (member of household.members; track member.accountId) {
+    <li>
+      <div>
+        <strong>{{ member.displayName }}</strong
+        ><small>{{ member.isCurrentAccount ? 'Te · ' : '' }}{{ roles[member.role] }}</small>
+      </div>
+      <div class="member-actions">
+        @if (household.role === 'owner') {
+        <select
+          [attr.aria-label]="member.displayName + ' szerepköre'"
+          [value]="member.role"
+          [disabled]="busy()"
+          (change)="roleChanged(member, $event)"
+        >
+          <option value="owner">Tulajdonos</option>
+          <option value="member">Tag</option>
+          <option value="viewer">Megtekintő</option>
+        </select>
+        } @if (member.isCurrentAccount || household.role === 'owner') {
+        <button type="button" class="text-button negative" [disabled]="busy()" (click)="pendingRemoval.set(member)">
+          {{ member.isCurrentAccount ? 'Kilépés' : 'Eltávolítás' }}
+        </button>
+        }
+      </div>
+    </li>
+    }
+  </ul>
+  @if (pendingRemoval(); as member) {
+  <div class="removal-confirm" role="group" aria-label="Tagság megszüntetésének megerősítése">
+    <p>
+      {{ member.displayName }} tagsága megszűnik, és elveszíti a közös adatokhoz való hozzáférését. A korábbi vásárlásai
+      megmaradnak.
+    </p>
+    <button type="button" class="danger" [disabled]="busy()" (click)="remove()">Tagság megszüntetése</button>
+    <button type="button" class="secondary" [disabled]="busy()" (click)="pendingRemoval.set(null)">Mégse</button>
+  </div>
+  }
+  <p class="form-hint">Az utolsó tulajdonos csak egy másik tag tulajdonossá tétele után léphet ki.</p>
+</section>
+@if (household.role === 'owner') {
+<section class="card household-panel">
+  <h2>Új tag meghívása</h2>
+  <p class="form-hint">
+    A link birtokosa bejelentkezés után csatlakozhat. Csak annak küldd el, akit valóban meg szeretnél hívni.
+  </p>
+  <form class="inline-form" (submit)="$event.preventDefault(); invite()">
+    <label
+      >Meghívott szerepköre<select [formField]="invitationForm.role">
+        <option value="member">Tag</option>
+        <option value="viewer">Megtekintő</option>
+      </select></label
+    >
+    <button type="submit" class="primary" [disabled]="busy()">Meghívólink létrehozása</button>
+  </form>
+  @if (invitationLink()) {
+  <label class="invitation-link"
+    >Egyszer használható meghívólink<input readonly [value]="invitationLink()" (focus)="$any($event.target).select()"
+  /></label>
+  <button type="button" class="secondary" (click)="copyInvitation()">Link másolása</button>
+  }
+  <h3>Legutóbbi meghívók</h3>
+  <ul class="member-list">
+    @for (invitation of household.invitations; track invitation.id) {
+    <li>
+      <div>
+        {{ roles[invitation.role] }} · {{ invitationStatus(invitation) }}<small
+          >Lejárat: {{ date(invitation.expiresAtUtc) }}</small
+        >
+      </div>
+      @if (invitationStatus(invitation) === 'Aktív') {
+      <button type="button" class="text-button negative" [disabled]="busy()" (click)="revoke(invitation.id)">
+        Visszavonás
+      </button>
+      }
+    </li>
+    } @empty {
+    <li>Még nincs meghívó.</li>
+    }
+  </ul>
+</section>
+} } @else if (!loading()) {
+<section class="card household-panel">
+  <h2>Új háztartás</h2>
+  <p class="form-hint">
+    Egy fiókkal több háztartásban is részt vehetsz. Minden háztartásnak külön kiadásai és havi kerete van.
+  </p>
+  <form class="inline-form" (submit)="$event.preventDefault(); create()">
+    <label>Háztartás neve<input [formField]="createForm.name" placeholder="Például Család vagy Albérlet" /></label>
+    <button class="primary" type="submit" [disabled]="busy() || createForm().invalid()">Létrehozás</button>
+  </form>
+</section>
+@if (list(); as page) {
+<div class="household-grid">
+  @for (household of page.items; track household.id) {
+  <section class="card household-panel">
+    <span class="pill">{{ roles[household.role] }}</span>
+    <h2>{{ household.name }}</h2>
+    <p>{{ household.memberCount }} tag</p>
+    <div class="member-actions">
+      <button class="primary" type="button" [disabled]="busy()" (click)="openLedger(household)">Közös kiadások</button
+      ><a class="text-button" [routerLink]="['/households', household.id]">Tagok és beállítások →</a>
+    </div>
+  </section>
+  } @empty {
+  <p class="empty">Még nincs háztartásod. Hozz létre egyet, vagy nyisd meg a kapott meghívólinket.</p>
+  }
+</div>
+<nav class="pagination" aria-label="Háztartások lapozása">
+  <button
+    class="secondary"
+    type="button"
+    [disabled]="page.page <= 1 || busy()"
+    (click)="pageNumber.update(value => value - 1)"
+  >
+    Előző
+  </button>
+  <span>{{ page.page }}. oldal · {{ page.totalCount }} háztartás</span>
+  <button
+    class="secondary"
+    type="button"
+    [disabled]="page.page * page.pageSize >= page.totalCount || busy()"
+    (click)="pageNumber.update(value => value + 1)"
+  >
+    Következő
+  </button>
+</nav>
+} }

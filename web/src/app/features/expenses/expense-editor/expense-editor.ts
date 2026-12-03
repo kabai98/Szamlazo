@@ -28,6 +28,16 @@ export class ExpenseEditor implements OnDestroy {
   readonly money = money;
   readonly busy = this.commands.busy;
   dialog: Dialog = 'expense';
+  targetHouseholdId = '';
+  readOnly = false;
+  private openedBy: string | null = null;
+  private budgetMonth = '';
+  get targetLabel(): string {
+    return (
+      this.ledger.households.choices().find((value) => value.id === this.targetHouseholdId)?.name ??
+      (this.targetHouseholdId ? 'Közös háztartás' : 'Személyes kiadásaim')
+    );
+  }
   editing = false;
   deleteTarget: Expense | null = null;
   rows: Expense[] = [];
@@ -51,6 +61,10 @@ export class ExpenseEditor implements OnDestroy {
   open(kind: Dialog, existing?: Expense): void {
     this.resetImport();
     this.dialog = kind;
+    this.openedBy = this.session.email();
+    this.budgetMonth = this.ledger.month();
+    this.targetHouseholdId = existing ? (existing.householdId ?? '') : (this.ledger.households.selected()?.id ?? '');
+    this.readOnly = existing?.canEdit === false;
     this.editing = !!existing;
     this.deleteTarget = null;
     this.error.set('');
@@ -106,11 +120,17 @@ export class ExpenseEditor implements OnDestroy {
 
   async save(): Promise<void> {
     await this.action(async () => {
+      if (this.readOnly || this.openedBy !== this.session.email())
+        throw new Error('Ez a kiadás ebben a munkamenetben nem módosítható.');
+      const target = this.targetHouseholdId || null;
       if (this.dialog === 'budget') {
-        await this.api.request('/budget', 'PUT', { month: this.ledger.month(), amount: this.budget });
+        await this.api.request(this.ledger.apiPath('/budget', target), 'PUT', {
+          month: this.budgetMonth,
+          amount: this.budget,
+        });
         this.ledger.message.set(this.budget == null ? 'A havi keretet töröltük.' : 'A havi keret elmentve.');
       } else if (this.deleteTarget) {
-        await this.api.request('/expenses/' + this.deleteTarget.id, 'DELETE');
+        await this.api.request(this.ledger.apiPath('/expenses/' + this.deleteTarget.id, target), 'DELETE');
         this.ledger.message.set('A kiadást töröltük.');
       } else {
         const first = this.rows[0];
@@ -132,13 +152,16 @@ export class ExpenseEditor implements OnDestroy {
         ) {
           throw new Error('A termék ára legalább 0 Ft, a kedvezmény összege negatív legyen.');
         }
-        if (this.editing) await this.api.request('/expenses/' + first.id, 'PUT', first);
-        else await this.api.request('/expenses', 'POST', this.rows);
+        if (this.editing) await this.api.request(this.ledger.apiPath('/expenses/' + first.id, target), 'PUT', first);
+        else await this.api.request(this.ledger.apiPath('/expenses', target), 'POST', this.rows);
         this.ledger.message.set(this.rows.length === 1 ? 'A kiadás elmentve.' : this.rows.length + ' kiadás elmentve.');
         if (this.rows.length === 1) this.ledger.month.set(first.date.slice(0, 7));
         else if (!this.rows.some((row) => row.date.startsWith(this.ledger.month() + '-')))
           this.ledger.month.set(first.date.slice(0, 7));
       }
+      const destination = this.ledger.households.choices().find((value) => value.id === target);
+      if (!target) this.ledger.households.select(null);
+      else if (destination) this.ledger.households.select(destination);
       this.editor().nativeElement.close();
       await this.ledger.refresh();
     });

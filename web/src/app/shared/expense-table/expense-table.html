@@ -14,7 +14,8 @@
       <tr>
         <th scope="row">
           <button class="entry" type="button" (click)="selected.emit(row)">{{ row.merchant }}</button> @if
-          (row.items.length) { <small>{{ row.items.length }} tétel</small> }
+          (row.recordedBy) { <small>Rögzítette: {{ row.recordedBy }}</small> } @if (row.items.length) {
+          <small>{{ row.items.length }} tétel</small> }
         </th>
         <td>{{ shortDate(row.date) }}</td>
         <td><span class="pill">{{ row.category }}</span></td>

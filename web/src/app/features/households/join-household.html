@@ -1,0 +1,17 @@
+<section class="card household-panel">
+  <h2>Csatlakozás meghívóval</h2>
+  <p>A meghívó elfogadása után a háztartás közös kiadásait láthatod. A saját személyes kiadásaid privátak maradnak.</p>
+  <p class="form-hint">
+    Csak akkor fogadd el, ha tudod, kitől kaptad a linket. A jogosultságot a meghívó létrehozója határozza meg.
+  </p>
+  @if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+  }
+  <form class="inline-form" (submit)="$event.preventDefault(); accept()">
+    <label>Meghívókód<input [formField]="invitationForm.token" autocomplete="off" spellcheck="false" /></label>
+    <button class="primary" type="submit" [disabled]="busy() || invitationForm().invalid()">
+      {{ busy() ? 'Csatlakozás…' : 'Meghívás elfogadása' }}
+    </button>
+  </form>
+  <a class="text-button" routerLink="/households">Vissza a háztartásokhoz</a>
+</section>

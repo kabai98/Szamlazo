@@ -9,7 +9,10 @@ export class Products {
   readonly ledger = inject(LedgerData);
   readonly editor = inject(EditorCommands);
   readonly productQuery = signal('');
-  readonly productMerchant = linkedSignal({ source: this.ledger.month, computation: () => '' });
+  readonly productMerchant = linkedSignal({
+    source: () => this.ledger.month() + this.ledger.contextKey(),
+    computation: () => '',
+  });
   readonly productMerchants = computed(() =>
     [
       ...new Set(

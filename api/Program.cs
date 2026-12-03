@@ -9,6 +9,7 @@ using Szamlazo.Api.Errors;
 using Szamlazo.Api.Security;
 using Szamlazo.Application.Services;
 using Szamlazo.Application.Settings;
+using Szamlazo.Application.Households;
 using Szamlazo.Infrastructure;
 using Szamlazo.Infrastructure.Persistence;
 
@@ -20,6 +21,9 @@ var keys = Directory.CreateDirectory(Path.Combine(storage, "keys"));
 builder.Services.AddInfrastructure(storage);
 builder.Services.AddScoped<LedgerService>();
 builder.Services.AddScoped<AccountSettingsService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<HouseholdService>();
+builder.Services.AddScoped<HouseholdLedgerService>();
 builder.Services.AddDataProtection().PersistKeysToFileSystem(keys).SetApplicationName("Szamlazo");
 builder.Services.AddAuthorization();
 builder.Services.ConfigureApplicationCookie(options =>
