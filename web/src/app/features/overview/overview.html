@@ -1,0 +1,53 @@
+@if (ledger.summary(); as data) {
+
+<div class="metric-grid">
+  <section class="metric">
+    <h2>Havi kiadás</h2>
+    <strong>{{ money(data.total) }}</strong>
+    <p>{{ changeLabel() }}</p>
+  </section>
+  <section class="metric">
+    <div class="heading-row">
+      <h2>Havi keret</h2>
+      <button type="button" class="text-button" (click)="editor.open('budget')">
+        {{ data.budget == null ? 'Beállítás' : 'Módosítás' }}
+      </button>
+    </div>
+    <strong>{{ money(data.budget) }}</strong>
+    @if (data.budget != null) {
+    <div
+      class="track"
+      role="progressbar"
+      aria-label="Felhasznált havi keret"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="budgetProgress()"
+    >
+      <i [class.over]="(budgetRemaining() ?? 0) < 0" [style.width.%]="budgetProgress()"></i>
+    </div>
+    } @else {
+    <p>Állíts be egy havi célt</p>
+    }
+  </section>
+  <section class="metric">
+    <h2>{{ (budgetRemaining() ?? 0) < 0 ? 'Kerettúllépés' : 'Fennmaradó keret' }}</h2>
+    <strong [class.negative]="(budgetRemaining() ?? 0) < 0">{{ money(budgetRemainingAbsolute()) }}</strong>
+    <p>{{ data.expenses.length }} rögzített kiadás</p>
+  </section>
+</div>
+
+<app-spending-charts [summary]="data" />
+<section class="card expense-card">
+  <div class="card-heading heading-row">
+    <h2>Legutóbbi kiadások</h2>
+    @if (data.expenses.length) { <a class="text-button" routerLink="/expenses">Összes kiadás →</a> }
+  </div>
+  @if (data.expenses.length) {
+  <app-expense-table [expenses]="recentExpenses()" (selected)="editor.open('expense', $event)" /> } @else {
+  <div class="empty">
+    <p>Ehhez a hónaphoz még nincs kiadás.</p>
+    <button type="button" class="text-button" (click)="editor.open('expense')">Első kiadás rögzítése →</button>
+  </div>
+  }
+</section>
+}

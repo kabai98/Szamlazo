@@ -2,13 +2,20 @@
   "name": "szamlazo-web",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "build": "ng build", "start": "ng serve --proxy-config proxy.conf.json" },
+  "scripts": {
+    "build": "ng build",
+    "start": "ng serve --proxy-config proxy.conf.json",
+    "test": "ng test --watch=false",
+    "format": "prettier --write src/app src/main.ts",
+    "format:check": "prettier --check src/app src/main.ts"
+  },
   "dependencies": {
     "@angular/common": "22.2.0",
     "@angular/compiler": "22.2.0",
     "@angular/core": "22.2.0",
     "@angular/forms": "22.2.0",
     "@angular/platform-browser": "22.2.0",
+    "@angular/router": "22.2.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.8.0"
   },
@@ -16,6 +23,9 @@
     "@angular/build": "22.2.7",
     "@angular/cli": "22.2.7",
     "@angular/compiler-cli": "22.2.0",
-    "typescript": "~6.0.2"
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.2",
+    "vitest": "^5.1.2"
   }
 }

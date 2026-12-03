@@ -6,6 +6,8 @@ Számlázó is a Hungarian expense tracker built with ASP.NET Core 10, Angular 2
 
 ## Clean Architecture
 
+For the Angular web client, follow the `angular-developer` skill when available. Keep `web/src/main.ts` limited to bootstrap and `web/src/app/app.ts` to the root outlet. Define lazy page routes in `app.routes.ts`; keep each page's TypeScript, external HTML and optional CSS together under `app/features/<capability>/`. Use `app/layout/` for the authenticated shell, `app/core/` for API contracts, clients and shared session/data state, and `app/shared/` for reusable presentational components with typed inputs/outputs. Do not collect unrelated pages or their logic in one component/template. Use signals and `computed()` for derived state, Angular HTTP APIs for transport and route guards for navigation; backend authorization remains mandatory. Preserve existing forms unless their migration is part of the task.
+
 Apply these boundaries to every backend change. Dependencies point inward toward Application and Domain.
 
 - **API** (`api/Controllers/`). Keep controllers thin. Bind HTTP requests, enforce authentication, pass the current account and cancellation token to a use case, and return the appropriate HTTP response. Wire dependencies in `api/Program.cs`.
@@ -44,6 +46,8 @@ For receipt-image work, use the `receipt-image-processing` skill when available.
 ## Testing
 
 Run `dotnet test tests/Szamlazo.Tests/Szamlazo.Tests.csproj` for xUnit validation and SQLite migration tests. There is no coverage threshold. Run both builds, then smoke-test the affected workflow in Docker. For import changes, use synthetic receipts and verify preview, correction, save, and reload. Check that another account cannot access saved expenses.
+
+For web changes, run `npm.cmd --prefix web run format:check`, `npm.cmd --prefix web test` (Angular TestBed/RouterTestingHarness and Vitest), and `npm.cmd --prefix web run build`. Cover guarded navigation, session isolation and affected user interactions.
 
 For image preprocessing changes, run `python -m unittest discover -s tests/ocr` in an environment with OpenCV and NumPy.
 

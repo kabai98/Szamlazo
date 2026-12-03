@@ -1,0 +1,26 @@
+@if (ledger.summary(); as data) {
+<section class="card expense-card">
+  <div class="card-heading heading-row">
+    <h2>Kiadások ebben a hónapban</h2>
+    @if (data.expenses.length) {
+    <input
+      class="search"
+      type="search"
+      aria-label="Kiadások keresése"
+      placeholder="Bolt, kategória vagy termék"
+      [(ngModel)]="query"
+    />
+    }
+  </div>
+  @if (productMatches(); as matches) {
+  <app-product-results [report]="matches" (selected)="editor.open('expense', $event)" /> } @else if
+  (shownExpenses().length) {
+  <app-expense-table [expenses]="shownExpenses()" (selected)="editor.open('expense', $event)" /> } @else {
+  <div class="empty">
+    <p>{{ query() ? 'Nincs ilyen találat.' : 'Ehhez a hónaphoz még nincs kiadás.' }}</p>
+    @if (!query()) {
+    <button type="button" class="text-button" (click)="editor.open('expense')">Első kiadás rögzítése →</button> }
+  </div>
+  }
+</section>
+}

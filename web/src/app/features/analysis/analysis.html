@@ -1,0 +1,22 @@
+@if (ledger.summary(); as data) {
+<app-spending-charts [summary]="data" />
+
+<section class="card weekday-card">
+  <div class="card-heading">
+    <h2>Átlagos költés a hét napjain</h2>
+    <p>
+      {{ highestWeekday() === '—' ? 'Itt láthatod, melyik napokon költesz többet.' : 'A legmagasabb napi átlag ezen a
+      napon volt: ' + highestWeekday().toLocaleLowerCase('hu') + '.' }}
+    </p>
+  </div>
+  <div class="category-list">
+    @for (day of data.weekdays; track day.index) {
+    <div class="category-row">
+      <div><span>{{ weekdays[day.index] }}</span><strong>{{ money(day.average) }}</strong></div>
+      <div class="track"><i [style.width.%]="day.average / peakWeekday() * 100"></i></div>
+    </div>
+    }
+  </div>
+</section>
+
+}

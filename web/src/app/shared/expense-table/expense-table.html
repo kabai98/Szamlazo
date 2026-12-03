@@ -1,0 +1,27 @@
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Kiadás</th>
+        <th scope="col">Dátum</th>
+        <th scope="col">Kategória</th>
+        <th scope="col">Forrás</th>
+        <th scope="col" class="right">Összeg</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of expenses(); track row.id) {
+      <tr>
+        <th scope="row">
+          <button class="entry" type="button" (click)="selected.emit(row)">{{ row.merchant }}</button> @if
+          (row.items.length) { <small>{{ row.items.length }} tétel</small> }
+        </th>
+        <td>{{ shortDate(row.date) }}</td>
+        <td><span class="pill">{{ row.category }}</span></td>
+        <td>{{ sources[row.source] }}</td>
+        <td class="right total">{{ money(row.amount) }}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>

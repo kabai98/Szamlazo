@@ -1,0 +1,236 @@
+<dialog
+  #editor
+  class="editor"
+  [class.import-dialog]="dialog === 'import'"
+  (close)="resetEditor()"
+  (cancel)="$event.preventDefault(); close()"
+  aria-labelledby="editor-title"
+>
+  <header class="editor-header">
+    <div>
+      <h2 id="editor-title">
+        {{ deleteTarget ? 'Kiadás törlése' : dialog === 'budget' ? 'Havi költségkeret' : dialog === 'import' ? 'Kiadások
+        importálása' : editing ? 'Kiadás szerkesztése' : 'Új kiadás' }}
+      </h2>
+      @if (dialog === 'budget') {
+      <p>{{ ledger.monthLabel() }}</p>
+      }
+    </div>
+    <button type="button" class="close" [disabled]="busy()" aria-label="Bezárás" (click)="close()">×</button>
+  </header>
+  <form (ngSubmit)="save()">
+    <div class="editor-body">
+      @if (error()) {
+      <p class="alert" role="alert">{{ error() }}</p>
+      } @if (deleteTarget) {
+      <p>Törlöd ezt a kiadást? <strong>{{ deleteTarget.merchant }} · {{ money(deleteTarget.amount) }}</strong></p>
+      } @else if (dialog === 'budget') {
+      <label
+        >Havi keret forintban
+        <input
+          type="number"
+          min="0.01"
+          max="999999999.99"
+          step="0.01"
+          name="budget"
+          [(ngModel)]="budget"
+          placeholder="Például 150000"
+      /></label>
+      } @else { @if (dialog === 'import') {
+      <label class="upload">
+        <span class="upload-arrow" aria-hidden="true">↑</span>
+        <strong>{{ fileName || 'Válassz egy fájlt' }}</strong>
+        <span>JPG, PNG, WEBP, TIFF, PDF, XLS, XLSX vagy CSV · legfeljebb 12 MB</span>
+        <input
+          type="file"
+          (change)="upload($event)"
+          [disabled]="busy()"
+          accept=".jfif,.jpg,.jpeg,.png,.webp,.tif,.tiff,.pdf,.xls,.xlsx,.csv"
+        />
+      </label>
+      @if (!rows.length && !busy()) {
+      <p class="form-hint">
+        Táblázat esetén az első munkalap fejléce legyen Név, Dátum, Összeg. A Kategória opcionális.
+      </p>
+      } @if (busy() && !rows.length) {
+      <p role="status">A fájl feldolgozása folyamatban…</p>
+      } @if (warnings.length) {
+      <ul class="warnings">
+        @for (warning of warnings; track $index) {
+        <li>{{ warning }}</li>
+        }
+      </ul>
+      } } @if (rows.length) { @if (dialog === 'import') {
+      <h3>Ellenőrizd az adatokat mentés előtt</h3>
+      }
+      <div class="review" [class.has-photo]="photoUrl">
+        @if (photoUrl) {
+        <figure><img [src]="photoUrl" alt="A feltöltött blokk fotója" /></figure>
+        }
+        <div class="drafts">
+          @for (row of rows; track row.id; let index = $index) {
+          <fieldset class="draft">
+            <legend>{{ rows.length > 1 ? (index + 1) + '. kiadás' : 'Kiadás adatai' }}</legend>
+            <div class="fields">
+              <label class="wide"
+                >Kiadás neve vagy kereskedő
+                <input
+                  [name]="'name-' + row.id"
+                  [(ngModel)]="row.merchant"
+                  required
+                  maxlength="160"
+                  placeholder="Például SPAR"
+                />
+              </label>
+              <label
+                >Dátum
+                <input
+                  [name]="'date-' + row.id"
+                  type="date"
+                  [(ngModel)]="row.date"
+                  required
+                  min="1900-01-01"
+                  max="2099-12-31"
+                />
+              </label>
+              <label
+                >Végösszeg (Ft)
+                <input
+                  [name]="'amount-' + row.id"
+                  type="number"
+                  [(ngModel)]="row.amount"
+                  required
+                  min="0.01"
+                  max="999999999.99"
+                  step="0.01"
+                  placeholder="0"
+                />
+              </label>
+              <label class="wide"
+                >Kategória
+                <select [name]="'category-' + row.id" [(ngModel)]="row.category">
+                  @for (category of session.categories(); track category) {
+                  <option [value]="category">{{ category }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            @if (row.source !== 'spreadsheet') {
+            <div class="items">
+              <div class="heading-row">
+                <h3>Blokk tételei</h3>
+                <button
+                  type="button"
+                  class="text-button"
+                  [disabled]="row.items.length >= 100"
+                  (click)="row.items.push({ name: '', amount: null })"
+                >
+                  + Tétel
+                </button>
+              </div>
+              <p>{{ row.paymentMethod }} {{ row.transactionTime }}</p>
+              @for (item of row.items; track $index; let itemIndex = $index) {
+              <p class="form-hint">
+                {{ item.quantity }} {{ item.unit }} {{ item.unitPrice ? money(item.unitPrice) : "" }}
+              </p>
+              <label
+                >Tétel típusa
+                <select
+                  [name]="'kind-' + row.id + '-' + itemIndex"
+                  [ngModel]="item.kind || 'product'"
+                  (ngModelChange)="item.kind = $event; item.amount = null"
+                >
+                  <option value="product">Termék</option>
+                  <option value="discount">Kedvezmény</option>
+                </select>
+              </label>
+              <div class="item-row">
+                <input
+                  [name]="'item-' + row.id + '-' + itemIndex"
+                  [(ngModel)]="item.name"
+                  aria-label="Tétel neve"
+                  required
+                  maxlength="160"
+                  placeholder="Tétel neve"
+                />
+                <input
+                  [name]="'price-' + row.id + '-' + itemIndex"
+                  [(ngModel)]="item.amount"
+                  aria-label="Tétel összege forintban"
+                  type="number"
+                  required
+                  step="0.01"
+                  [min]="item.kind === 'discount' ? -999999999.99 : 0"
+                  [max]="item.kind === 'discount' ? -0.01 : 999999999.99"
+                  (keydown)="$event.key === '-' && item.kind !== 'discount' && $event.preventDefault()"
+                  placeholder="Ft"
+                />
+                <button
+                  type="button"
+                  class="close"
+                  aria-label="Tétel eltávolítása"
+                  (click)="row.items.splice(itemIndex, 1)"
+                >
+                  ×
+                </button>
+              </div>
+              } @if (row.items.length) {
+              <p class="form-hint" [class.negative]="row.amount !== itemTotal(row)">
+                Tételek összege {{ money(itemTotal(row)) }}{{ row.amount !== itemTotal(row) ? ' · Eltér a végösszegtől'
+                : '' }}
+              </p>
+              }
+            </div>
+            } @if (dialog === 'import' && rows.length > 1) {
+            <button type="button" class="text-button negative" (click)="rows.splice(index, 1)">Sor kihagyása</button>
+            }
+          </fieldset>
+          }
+        </div>
+      </div>
+      } @if (extracted) {
+      <details class="extracted">
+        <summary>Felismert szöveg megtekintése</summary>
+        <pre>{{ extracted }}</pre>
+      </details>
+      } }
+    </div>
+
+    <footer class="editor-footer">
+      @if (editing && !deleteTarget && rows[0]) {
+      <button
+        type="button"
+        class="text-button negative footer-start"
+        [disabled]="busy()"
+        (click)="deleteTarget = rows[0]"
+      >
+        Törlés
+      </button>
+      } @if (dialog === 'budget' && ledger.summary()?.budget != null) {
+      <button
+        type="button"
+        class="text-button negative footer-start"
+        [disabled]="busy()"
+        (click)="budget = null; save()"
+      >
+        Keret törlése
+      </button>
+      }
+      <button
+        type="button"
+        class="secondary"
+        [disabled]="busy()"
+        (click)="deleteTarget ? deleteTarget = null : close()"
+      >
+        Mégse
+      </button>
+      <button
+        type="submit"
+        [class]="deleteTarget ? 'danger' : 'primary'"
+        [disabled]="busy() || (dialog !== 'budget' && !deleteTarget && !rows.length)"
+      >
+        {{ busy() ? 'Folyamatban…' : deleteTarget ? 'Kiadás törlése' : 'Mentés' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

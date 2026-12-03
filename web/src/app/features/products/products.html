@@ -1,0 +1,24 @@
+@if (productReport(); as report) {
+<section class="card expense-card product-card">
+  <div class="product-filters">
+    <label>Terméknév <input type="search" [(ngModel)]="productQuery" placeholder="Például tej vagy kenyér" /></label>
+    <label
+      >Bolt
+      <select [(ngModel)]="productMerchant">
+        <option value="">Minden bolt</option>
+        @for (merchant of productMerchants(); track merchant) {
+        <option [value]="merchant">{{ merchant }}</option>
+        }
+      </select></label
+    >
+  </div>
+  @if (report.rows.length) {
+  <app-product-results [report]="report" (selected)="editor.open('expense', $event)" />
+  } @else {
+  <div class="empty">
+    {{ productQuery().trim() || productMerchant() ? 'Nincs ilyen tétel a kiválasztott hónapban.' : 'A mentett
+    blokktételek itt jelennek meg.' }}
+  </div>
+  }
+</section>
+}

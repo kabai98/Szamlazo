@@ -1,0 +1,128 @@
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+.auth-intro {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 2rem;
+  padding: clamp(1.5rem, 5vw, 4.4rem);
+  color: #fff;
+  background: radial-gradient(circle at 25% 80%, #253e75, transparent 58%), var(--navy);
+}
+.auth-copy {
+  align-self: center;
+}
+.auth-copy h1 {
+  font-size: clamp(2.55rem, 6vw, 5.3rem);
+  line-height: 0.99;
+}
+.auth-copy p {
+  margin-top: 1.2rem;
+  max-width: 30rem;
+  color: #d0dbfc;
+  font-size: 1.05rem;
+}
+.auth-note {
+  color: #c7d5fc;
+  font-size: 0.85rem;
+}
+.auth-note span {
+  margin-right: 0.32rem;
+  color: #82a2ff;
+}
+.auth-chart {
+  position: relative;
+  margin-top: 2.4rem;
+  height: clamp(6rem, 22vh, 13rem);
+  max-width: 32rem;
+  overflow: hidden;
+}
+.chart-grid,
+.daily-chart {
+  background-image: repeating-linear-gradient(to top, #8da8ee40 0 1px, transparent 1px 25%);
+}
+.chart-grid {
+  position: absolute;
+  inset: 0;
+}
+.auth-bars {
+  position: absolute;
+  inset: 0 0.8rem 1px;
+  display: flex;
+  align-items: end;
+  gap: 0.8rem;
+}
+.auth-bars i {
+  flex: 1;
+  border-radius: 0.4rem 0.4rem 0 0;
+  background: linear-gradient(#6c91ff, #3a57ab);
+  height: 36%;
+}
+.auth-bars i:nth-child(2n) {
+  height: 43%;
+}
+.auth-bars i:nth-child(3n) {
+  height: 57%;
+}
+.auth-bars i:nth-child(5) {
+  height: 68%;
+}
+.auth-bars i:nth-child(7) {
+  height: 74%;
+}
+.auth-bars i:nth-child(9) {
+  height: 83%;
+}
+.auth-bars i:nth-child(10) {
+  height: 93%;
+  background: #a0bbff;
+}
+.auth-panel {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: #fff;
+}
+.auth-form {
+  width: min(100%, 24rem);
+}
+.auth-form h2 {
+  font-size: 1.95rem;
+  letter-spacing: -0.045em;
+  margin-bottom: 1.3rem;
+}
+.auth-form form {
+  display: grid;
+  gap: 1rem;
+}
+.auth-switch {
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+  .auth-intro {
+    min-height: auto;
+    gap: 1rem;
+    padding: 1.4rem 1.15rem;
+  }
+  .auth-copy h1 {
+    font-size: 2.35rem;
+  }
+  .auth-copy p {
+    margin-top: 0.65rem;
+  }
+  .auth-chart {
+    display: none;
+  }
+  .auth-panel {
+    padding: 1.5rem 1.15rem;
+  }
+}
