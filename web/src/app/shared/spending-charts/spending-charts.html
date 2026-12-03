@@ -1,0 +1,45 @@
+@if (summary(); as data) {
+
+<div class="chart-layout">
+  <section class="card">
+    <div class="card-heading">
+      <h2>Napi kiadások</h2>
+      <p>A kiválasztott hónap kiadásai</p>
+    </div>
+    @if (data.total > 0) {
+    <div class="daily-chart" aria-label="Kiadás naponként">
+      @for (day of data.days; track day.day) {
+      <div class="daily-column" [attr.title]="day.day + '. nap · ' + money(day.amount)">
+        <i [class.empty-bar]="day.amount === 0" [style.height.%]="day.amount / peakDay() * 100"></i>
+        @if (day.day === 1 || day.day % 5 === 0) { <span>{{ day.day }}</span> }
+      </div>
+      }
+    </div>
+    } @else {
+    <div class="empty chart-empty">Ebben a hónapban még nincs rögzített kiadás.</div>
+    }
+  </section>
+
+  <section class="card">
+    <div class="card-heading">
+      <h2>Kategóriák</h2>
+      <p>Kiadások megoszlása</p>
+    </div>
+    @if (data.categories.length) {
+    <div class="category-list">
+      @for (category of data.categories; track category.name; let index = $index) {
+      <div class="category-row">
+        <div><span>{{ category.name }}</span><strong>{{ money(category.amount) }}</strong></div>
+        <div class="track">
+          <i [attr.data-tone]="index % 4" [style.width.%]="category.amount / data.total * 100"></i>
+        </div>
+      </div>
+      }
+    </div>
+    } @else {
+    <div class="empty chart-empty">Az első kiadás után itt jelenik meg a bontás.</div>
+    }
+  </section>
+</div>
+
+}

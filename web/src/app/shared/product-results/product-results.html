@@ -1,0 +1,35 @@
+<div class="product-summary">
+  <strong>{{ money(report().total) }}</strong>
+  <span>{{ report().rows.length }} tételsor · {{ report().stores.length }} bolt</span>
+</div>
+@if (report().stores.length > 1) {
+<ul class="product-stores" aria-label="A talált tételek összege boltonként">
+  @for (store of report().stores; track store.name) {
+  <li>{{ store.name }} <strong>{{ money(store.amount) }}</strong></li>
+  }
+</ul>
+}
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Termék</th>
+        <th scope="col">Bolt és blokk</th>
+        <th scope="col">Dátum</th>
+        <th scope="col" class="right">Tételösszeg</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of report().rows; track $index) {
+      <tr>
+        <th scope="row">{{ line.item.name }}</th>
+        <td>
+          <button type="button" class="entry" (click)="selected.emit(line.expense)">{{ line.expense.merchant }}</button>
+        </td>
+        <td>{{ shortDate(line.expense.date) }}</td>
+        <td class="right total">{{ money(line.item.amount) }}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>

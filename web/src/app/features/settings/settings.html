@@ -1,0 +1,13 @@
+@if (error()) {
+<p class="alert" role="alert">{{ error() }}</p>
+} @if (message()) {
+<p class="success" role="status">{{ message() }}</p>
+}
+<app-account-settings
+  [settings]="session.settings()"
+  [categories]="session.categories()"
+  [email]="session.email() ?? ''"
+  [busy]="busy()"
+  (saved)="save($event)"
+  (retried)="reload()"
+/>

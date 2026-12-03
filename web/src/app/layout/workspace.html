@@ -1,0 +1,82 @@
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">≋</span><span>Számlázó</span></div>
+    <nav aria-label="Főmenü">
+      @for (page of pages; track page.path) {
+      <a [routerLink]="page.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+        ><span aria-hidden="true">{{ page.icon }}</span>{{ page.menuLabel ?? page.label }}</a
+      >
+      }
+    </nav>
+    <div class="identity">
+      <span class="avatar" aria-hidden="true">{{ session.email()?.slice(0, 1)?.toUpperCase() }}</span>
+      <span class="identity-email" [title]="session.email()">{{ session.email() }}</span>
+      <button
+        type="button"
+        title="Kijelentkezés"
+        aria-label="Kijelentkezés"
+        [disabled]="editor.busy() || signingOut()"
+        (click)="logout()"
+      >
+        ↪
+      </button>
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <h1>{{ page().label }}</h1>
+        <p>{{ page().description }}</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" [disabled]="editor.busy()" (click)="editor.open('import')">
+          <span aria-hidden="true">↑</span> Importálás
+        </button>
+        <button type="button" class="primary" [disabled]="editor.busy()" (click)="editor.open('expense')">
+          <span aria-hidden="true">+</span> Új kiadás
+        </button>
+      </div>
+    </header>
+    @if (page().path !== '/settings') {
+    <div class="month-strip">
+      <div class="month-picker">
+        <button
+          type="button"
+          aria-label="Előző hónap"
+          title="Előző hónap"
+          [disabled]="ledger.loading()"
+          (click)="ledger.shiftMonth(-1)"
+        >
+          ‹
+        </button>
+        <label
+          >{{ ledger.monthLabel() }}<input
+            type="month"
+            aria-label="Hónap kiválasztása"
+            min="1900-01"
+            max="2099-12"
+            [value]="ledger.month()"
+            [disabled]="ledger.loading()"
+            (change)="ledger.setMonth($any($event.target).value)"
+        /></label>
+        <button
+          type="button"
+          aria-label="Következő hónap"
+          title="Következő hónap"
+          [disabled]="ledger.loading()"
+          (click)="ledger.shiftMonth(1)"
+        >
+          ›
+        </button>
+      </div>
+      @if (ledger.loading()) { <span class="muted" role="status">Betöltés…</span> }
+    </div>
+    } @if (error() || ledger.error() || session.error()) {
+    <p class="alert" role="alert">{{ error() || ledger.error() || session.error() }}</p>
+    } @if (ledger.message()) {
+    <p class="success" role="status">{{ ledger.message() }}</p>
+    }
+    <router-outlet />
+  </main>
+</div>
+<app-expense-editor />

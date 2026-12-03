@@ -1,0 +1,56 @@
+<main class="auth">
+  <section class="auth-intro">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">≋</span><span>Számlázó</span></div>
+    <div class="auth-copy">
+      <h1>Tudd, mire megy el<br />a pénzed.</h1>
+      <p>Olvasd be a blokkjaidat, kövesd a kiadásaidat, és tervezz havi költségkeretet.</p>
+      <div class="auth-chart" aria-hidden="true">
+        <div class="chart-grid"></div>
+        <div class="auth-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <span class="auth-note"><span aria-hidden="true">◉</span> Helyi dokumentumfeldolgozás</span>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-form">
+      <h2>{{ mode() === 'login' ? 'Bejelentkezés' : 'Fiók létrehozása' }}</h2>
+      <form #authForm="ngForm" (ngSubmit)="authForm.valid && authenticate()">
+        <label
+          >E-mail-cím
+          <input
+            name="email"
+            type="email"
+            [(ngModel)]="credentials.email"
+            required
+            maxlength="254"
+            autocomplete="username"
+            placeholder="nev@pelda.hu"
+        /></label>
+        <label
+          >Jelszó
+          <input
+            name="password"
+            type="password"
+            [(ngModel)]="credentials.password"
+            required
+            minlength="10"
+            maxlength="128"
+            [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+            placeholder="Legalább 10 karakter"
+        /></label>
+        @if (error()) {
+        <p class="alert" role="alert">{{ error() }}</p>
+        }
+        <button class="primary" type="submit" [disabled]="busy()">
+          {{ busy() ? 'Egy pillanat…' : mode() === 'login' ? 'Bejelentkezés' : 'Regisztráció' }}
+        </button>
+      </form>
+      <p class="auth-switch">
+        {{ mode() === 'login' ? 'Még nincs fiókod?' : 'Van már fiókod?' }}
+        <a class="text-button" [routerLink]="mode() === 'login' ? '/register' : '/login'"
+          >{{ mode() === 'login' ? 'Regisztráció' : 'Bejelentkezés' }}</a
+        >
+      </p>
+    </div>
+  </section>
+</main>

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AccountSettings, DEFAULT_ACCOUNT_SETTINGS } from './account-settings.model';
+import { AccountSettings, DEFAULT_ACCOUNT_SETTINGS } from '../../core/account-settings.model';
 
 @Component({
   imports: [FormsModule],
@@ -17,12 +17,21 @@ export class AccountSettingsComponent {
   readonly saved = output<AccountSettings>();
   readonly retried = output<void>();
   readonly draft = linkedSignal(() => ({ ...(this.settings() ?? DEFAULT_ACCOUNT_SETTINGS) }));
-  readonly changed = computed(() => this.draft().defaultCategory !== this.settings()?.defaultCategory ||
-    this.draft().startPage !== this.settings()?.startPage);
+  readonly changed = computed(
+    () =>
+      this.draft().defaultCategory !== this.settings()?.defaultCategory ||
+      this.draft().startPage !== this.settings()?.startPage,
+  );
 
-  setCategory(defaultCategory: string): void { this.draft.update(value => ({ ...value, defaultCategory })); }
-  setStartPage(startPage: AccountSettings['startPage']): void { this.draft.update(value => ({ ...value, startPage })); }
-  reset(): void { this.draft.set({ ...DEFAULT_ACCOUNT_SETTINGS }); }
+  setCategory(defaultCategory: string): void {
+    this.draft.update((value) => ({ ...value, defaultCategory }));
+  }
+  setStartPage(startPage: AccountSettings['startPage']): void {
+    this.draft.update((value) => ({ ...value, startPage }));
+  }
+  reset(): void {
+    this.draft.set({ ...DEFAULT_ACCOUNT_SETTINGS });
+  }
   submit(): void {
     if (this.settings() && !this.busy() && this.changed()) this.saved.emit({ ...this.draft() });
   }

@@ -28,6 +28,10 @@ docker compose logs -f app
 
 ## Beállítások
 
+A webes oldalak a `web/src/app/features/` mappában találhatók: `auth/`, `overview/`, `expenses/`, `analysis/`, `products/` és `settings/`. A `layout/workspace` a közös menü és fejléc, a `core/` az API- és munkamenetkezelés, a `shared/` az újrafelhasználható táblázatok és diagramok helye. Az útvonalakat az `app/app.routes.ts` határozza meg (`/login`, `/register`, `/overview`, `/expenses`, `/analysis`, `/products`, `/settings`). Az oldalak közvetlenül megnyithatók és újratölthetők; a védett oldalak bejelentkezést kérnek. A gyökér URL és a sikeres belépés a mentett kezdőoldalra irányít.
+
+Webes ellenőrzés: `npm.cmd --prefix web test`, `npm.cmd --prefix web run format:check`, `npm.cmd --prefix web run build`. Formázás: `npm.cmd --prefix web run format`.
+
 A **Beállítások** menüben fiókonként kiválasztható a belépés utáni kezdőoldal és az új, kézzel felvett kiadások alapértelmezett kategóriája. A beállítások weben és mobilon ugyanahhoz a fiókhoz tartoznak; a kezdőoldal új belépéskor vagy az alkalmazás újratöltésekor érvényesül. Az importált és a már mentett kategóriák változatlanok maradnak. Az eredeti fájlok megőrzése külön, későbbi fejlesztési lépés.
 
 ## Importálás
