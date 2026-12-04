@@ -12,6 +12,7 @@ public sealed class LedgerDb(DbContextOptions<LedgerDb> options) : IdentityDbCon
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<Budget> Budgets => Set<Budget>();
     public DbSet<AccountSettings> AccountSettings => Set<AccountSettings>();
+    public DbSet<StoredDocument> StoredDocuments => Set<StoredDocument>();
     public DbSet<Household> Households => Set<Household>();
     public DbSet<HouseholdMembership> HouseholdMemberships => Set<HouseholdMembership>();
     public DbSet<HouseholdInvitation> HouseholdInvitations => Set<HouseholdInvitation>();
@@ -42,5 +43,17 @@ public sealed class LedgerDb(DbContextOptions<LedgerDb> options) : IdentityDbCon
         settings.HasKey(value => value.OwnerId);
         settings.HasOne<Account>().WithOne().HasForeignKey<AccountSettings>(value => value.OwnerId)
             .OnDelete(DeleteBehavior.Cascade);
+        settings.Property(value => value.KeepOriginalFiles).HasDefaultValue(false);
+
+        var documents = model.Entity<StoredDocument>();
+        documents.HasKey(value => value.Id);
+        documents.Property(value => value.OriginalName).HasMaxLength(255);
+        documents.Property(value => value.Extension).HasMaxLength(10);
+        documents.Property(value => value.ContentType).HasMaxLength(100);
+        documents.HasIndex(value => new { value.State, value.ExpiresAtUtc });
+        documents.HasIndex(value => new { value.UploaderId, value.CreatedAtUtc });
+        documents.HasOne<Account>().WithMany().HasForeignKey(value => value.UploaderId).OnDelete(DeleteBehavior.Restrict);
+        documents.HasOne<Household>().WithMany().HasForeignKey(value => value.HouseholdId).OnDelete(DeleteBehavior.Restrict);
+        expenses.HasOne<StoredDocument>().WithMany().HasForeignKey(value => value.StoredDocumentId).OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -153,6 +153,11 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
                     b.Property<int>("DefaultCategory")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("KeepOriginalFiles")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
                     b.Property<int>("StartPage")
                         .HasColumnType("INTEGER");
 
@@ -209,10 +214,15 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("StoredDocumentId")
+                        .HasColumnType("TEXT");
+
                     b.Property<TimeOnly?>("TransactionTime")
                         .HasColumnType("TEXT");
 
                     b.HasKey("OwnerId", "Id");
+
+                    b.HasIndex("StoredDocumentId");
 
                     b.HasIndex("HouseholdId", "Date");
 
@@ -311,6 +321,60 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
                     b.HasIndex("AccountId", "HouseholdId");
 
                     b.ToTable("HouseholdMemberships");
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.StoredDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Extension")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("HouseholdId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("State")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UploaderId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HouseholdId");
+
+                    b.HasIndex("State", "ExpiresAtUtc");
+
+                    b.HasIndex("UploaderId", "CreatedAtUtc");
+
+                    b.ToTable("StoredDocuments");
                 });
 
             modelBuilder.Entity("Szamlazo.Infrastructure.Identity.Account", b =>
@@ -444,6 +508,11 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
                         .HasForeignKey("HouseholdId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Szamlazo.Domain.Entities.StoredDocument", null)
+                        .WithMany()
+                        .HasForeignKey("StoredDocumentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.OwnsMany("Szamlazo.Domain.Entities.ExpenseItem", "Items", b1 =>
                         {
                             b1.Property<string>("OwnerId")
@@ -515,6 +584,20 @@ namespace Szamlazo.Infrastructure.Persistence.Migrations
                         .WithMany("Members")
                         .HasForeignKey("HouseholdId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Szamlazo.Domain.Entities.StoredDocument", b =>
+                {
+                    b.HasOne("Szamlazo.Domain.Entities.Household", null)
+                        .WithMany()
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Szamlazo.Infrastructure.Identity.Account", null)
+                        .WithMany()
+                        .HasForeignKey("UploaderId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

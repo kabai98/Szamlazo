@@ -55,6 +55,18 @@ select {
   font-weight: 650;
   overflow-wrap: anywhere;
 }
+.retention-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.retention-toggle input[type='checkbox'] {
+  min-height: auto;
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0;
+  flex: none;
+}
 @media (max-width: 850px) {
   .settings-layout {
     grid-template-columns: 1fr;

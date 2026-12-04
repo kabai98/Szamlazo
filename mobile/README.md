@@ -59,7 +59,7 @@ A natív app `CapacitorHttp`-val továbbítja a `fetch` kéréseket és multipar
 
 ## Ellenőrzés
 
-A fejléc fogaskerék gombja nyitja a Beállításokat. A kezdőoldal és a kézi kiadások alapértelmezett kategóriája a backendben, fiókonként mentődik; a kezdőoldal új belépéskor vagy újratöltéskor érvényesül. A kézi kategória jelenleg a webes Új kiadás űrlap alapértéke. Az eredeti bizonylatok megőrzése egy következő lépés lesz, ebben a verzióban a feltöltések továbbra is törlődnek feldolgozás után.
+A fejléc fogaskerék gombja nyitja a Beállításokat. A kezdőoldal és a kézi kiadások alapértelmezett kategóriája a backendben, fiókonként mentődik; a kezdőoldal új belépéskor vagy újratöltéskor érvényesül. A kézi kategória jelenleg a webes Új kiadás űrlap alapértéke. Az eredeti fájlok megőrzése alapból kikapcsolt, és a Beállításokban kapcsolható. Bekapcsolva a feltöltött eredeti a kiadás mentésekor kapcsolódik hozzá; az elvetett vagy elhagyott előnézetet a szerver takarítja. A kapcsoló kikapcsolása nem törli a korábbi fájlokat. A dokumentumok megnyitása és letöltése külön következő lépés.
 
 ```powershell
 npm.cmd --prefix mobile test
@@ -68,6 +68,6 @@ npm.cmd --prefix mobile run build
 
 Telefonos ellenőrzés: belépés → kamera és galéria → előnézet → feldolgozás → hiányzó dátum/hibás ár javítása → mentés → visszaolvasás ugyanazon fiókkal weben is. Próbáld a kamera megszakítását, a túl nagy fájlt, a hálózati hibát és az explicit kedvezmény melletti negatív termékár elutasítását is. Egy másik fiókban ne látszódjanak a mentett adatok.
 
-A [további lépések](../docs/mobile-roadmap.md) külön brancheken készülnek. Az eredeti fájlok megőrzése és a Beállítások menü ebben a lépésben nem változik.
+A [további lépések](../docs/mobile-roadmap.md) külön brancheken készülnek. Az eredeti fájlok tárolását és életciklusát a [fájltárolási útmutató](../docs/original-files.md) írja le.
 
 Hivatalos referenciák: [Ionic Angular](https://ionicframework.com/docs/angular/overview), [Capacitor Camera](https://capacitorjs.com/docs/apis/camera), [Capacitor HTTP](https://capacitorjs.com/docs/apis/http).

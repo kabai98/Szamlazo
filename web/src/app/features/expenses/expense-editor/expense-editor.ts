@@ -45,6 +45,7 @@ export class ExpenseEditor implements OnDestroy {
   extracted = '';
   photoUrl = '';
   fileName = '';
+  retainedDocument: { id: string; filename: string; sizeBytes: number } | null = null;
   budget: number | null = null;
   readonly error = signal('');
 
@@ -98,18 +99,21 @@ export class ExpenseEditor implements OnDestroy {
     const data = new FormData();
     data.set('file', file);
     await this.action(async () => {
-      const preview = await this.api.request<{ rows: Omit<Expense, 'id'>[]; warnings: string[]; text: string | null }>(
-        '/import',
-        'POST',
-        data,
-      );
+      const preview = await this.api.request<{
+        rows: Omit<Expense, 'id'>[];
+        warnings: string[];
+        text: string | null;
+        document?: { id: string; filename: string; sizeBytes: number } | null;
+      }>('/import', 'POST', data);
       this.warnings = preview.warnings;
       this.extracted = preview.text ?? '';
+      this.retainedDocument = preview.document ?? null;
       this.rows = preview.rows.map((row) => ({
         ...row,
         id: crypto.randomUUID(),
         merchant: row.merchant ?? '',
         date: row.date ?? '',
+        storedDocumentId: preview.document?.id,
       }));
     });
   }
@@ -181,6 +185,10 @@ export class ExpenseEditor implements OnDestroy {
   }
 
   private resetImport(): void {
+    if (this.retainedDocument && this.session.email() === this.openedBy) {
+      void this.api.request('/import/' + this.retainedDocument.id + '/original', 'DELETE').catch(() => undefined);
+    }
+    this.retainedDocument = null;
     if (this.photoUrl) URL.revokeObjectURL(this.photoUrl);
     this.photoUrl = '';
     this.extracted = '';

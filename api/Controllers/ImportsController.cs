@@ -4,13 +4,15 @@ using Microsoft.AspNetCore.RateLimiting;
 using Szamlazo.Api.Dtos;
 using Szamlazo.Application.Contracts;
 using Szamlazo.Application.Dtos;
+using System.Security.Claims;
+using Szamlazo.Application.Importing;
 
 namespace Szamlazo.Api.Controllers;
 
 [ApiController]
 [Authorize]
 [Route("api/import")]
-public sealed class ImportsController(IDocumentReader reader) : ControllerBase
+public sealed class ImportsController(ImportService imports) : ControllerBase
 {
     public const int MaxBytes = 12 * 1024 * 1024;
 
@@ -29,7 +31,8 @@ public sealed class ImportsController(IDocumentReader reader) : ControllerBase
                 return BadRequest(new ErrorDto("Egy legfeljebb 12 MB-os fájlt tölthetsz fel."));
 
             await using var content = file.OpenReadStream();
-            return await reader.ReadAsync(file.FileName, content, token);
+            Response.Headers.CacheControl = "no-store";
+            return await imports.PreviewAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!, file.FileName, content, token);
         }
         catch (InvalidDataException ex)
         {
@@ -39,5 +42,12 @@ public sealed class ImportsController(IDocumentReader reader) : ControllerBase
         {
             return BadRequest(new ErrorDto("A feldolgozás túl sokáig tartott. Próbálj kisebb vagy élesebb fájlt feltölteni."));
         }
+    }
+
+    [HttpDelete("{id:guid}/original")]
+    public async Task<IActionResult> DiscardOriginal(Guid id, CancellationToken token)
+    {
+        await imports.DiscardAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!, id, token);
+        return NoContent();
     }
 }

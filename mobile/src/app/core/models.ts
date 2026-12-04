@@ -1,5 +1,5 @@
 export interface Session { email: string | null; csrf: string; categories: string[]; }
-export interface AccountSettings { defaultCategory: string; startPage: 'overview' | 'expenses'; }
+export interface AccountSettings { defaultCategory: string; startPage: 'overview' | 'expenses'; keepOriginalFiles?: boolean; }
 export type ItemKind = 'product' | 'discount';
 export interface ExpenseItem {
   name: string;
@@ -19,12 +19,14 @@ export interface Expense {
   items: ExpenseItem[];
   paymentMethod?: string | null;
   transactionTime?: string | null;
+  storedDocumentId?: string | null;
 }
 export interface ImportRow extends Omit<Expense, 'id' | 'merchant' | 'date'> {
   merchant: string | null;
   date: string | null;
 }
-export interface ImportPreview { rows: ImportRow[]; warnings: string[]; text?: string | null; }
+export interface RetainedDocument { id: string; filename: string; sizeBytes: number; }
+export interface ImportPreview { rows: ImportRow[]; warnings: string[]; text?: string | null; document?: RetainedDocument | null; }
 export interface Dashboard {
   total: number;
   previous: number;

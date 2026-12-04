@@ -133,6 +133,24 @@ describe('Expense editing and import review', () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it('propagates the retained original identifier and discards an abandoned preview', async () => {
+    const document = { id: '0da34375-a313-48be-9db1-ee0f72556951', filename: 'receipt.tif', sizeBytes: 100 };
+    request.mockResolvedValueOnce({ rows: [{ ...row, source: 'image' }], warnings: [], text: '', document });
+    const fixture = TestBed.createComponent(ExpenseEditor);
+    await fixture.whenStable();
+    const editor = fixture.componentInstance;
+    editor.open('import');
+    await fixture.whenStable();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="file"]');
+    Object.defineProperty(input, 'files', { value: [new File(['test'], 'receipt.tif', { type: 'image/tiff' })] });
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(editor.rows[0].storedDocumentId).toBe(document.id);
+    expect(fixture.nativeElement.textContent).toContain('Az eredeti fájlt a kiadással együtt megőrizzük.');
+    editor.resetEditor();
+    expect(request).toHaveBeenLastCalledWith('/import/' + document.id + '/original', 'DELETE');
+  });
+
   it('keeps the original household as the save destination', async () => {
     const fixture = TestBed.createComponent(ExpenseEditor);
     await fixture.whenStable();

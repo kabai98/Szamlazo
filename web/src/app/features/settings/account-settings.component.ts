@@ -20,7 +20,8 @@ export class AccountSettingsComponent {
   readonly changed = computed(
     () =>
       this.draft().defaultCategory !== this.settings()?.defaultCategory ||
-      this.draft().startPage !== this.settings()?.startPage,
+      this.draft().startPage !== this.settings()?.startPage ||
+      !!this.draft().keepOriginalFiles !== !!this.settings()?.keepOriginalFiles,
   );
 
   setCategory(defaultCategory: string): void {
@@ -31,6 +32,9 @@ export class AccountSettingsComponent {
   }
   reset(): void {
     this.draft.set({ ...DEFAULT_ACCOUNT_SETTINGS });
+  }
+  setKeepOriginalFiles(keepOriginalFiles: boolean): void {
+    this.draft.update((value) => ({ ...value, keepOriginalFiles }));
   }
   submit(): void {
     if (this.settings() && !this.busy() && this.changed()) this.saved.emit({ ...this.draft() });

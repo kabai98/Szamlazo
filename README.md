@@ -32,7 +32,7 @@ A webes oldalak a `web/src/app/features/` mappában találhatók: `auth/`, `over
 
 Webes ellenőrzés: `npm.cmd --prefix web test`, `npm.cmd --prefix web run format:check`, `npm.cmd --prefix web run build`. Formázás: `npm.cmd --prefix web run format`.
 
-A **Beállítások** menüben fiókonként kiválasztható a belépés utáni kezdőoldal és az új, kézzel felvett kiadások alapértelmezett kategóriája. A beállítások weben és mobilon ugyanahhoz a fiókhoz tartoznak; a kezdőoldal új belépéskor vagy az alkalmazás újratöltésekor érvényesül. Az importált és a már mentett kategóriák változatlanok maradnak. Az eredeti fájlok megőrzése külön, későbbi fejlesztési lépés.
+A **Beállítások** menüben fiókonként kiválasztható a belépés utáni kezdőoldal, az új kézi kiadások alapértelmezett kategóriája és az eredeti feltöltött fájlok opcionális megőrzése. A megőrzés alapból kikapcsolt; bekapcsolva a feltöltő eredeti képe/PDF-je/táblázata privát mappába kerül, és a kiadás mentésekor kapcsolódik hozzá. [Fájltárolás és életciklus](docs/original-files.md). A beállítások weben és mobilon ugyanahhoz a fiókhoz tartoznak; a kezdőoldal új belépéskor vagy újratöltéskor érvényesül. Az importált és a már mentett kategóriák változatlanok maradnak.
 
 ## Háztartások
 

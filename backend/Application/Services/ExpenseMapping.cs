@@ -15,7 +15,7 @@ internal static class ExpenseMapping
             input.Date is not { Year: >= 1900 and <= 2099 } date ||
             input.Amount is not { } amount || !Money.IsValid(amount, positive: true) ||
             category is null || input.Source is not { } source || !Enum.IsDefined(source) ||
-            input.Items is { Count: > 100 })
+            input.Items is { Count: > 100 } || input.StoredDocumentId == Guid.Empty)
             throw InvalidExpense();
 
         var items = new List<ExpenseItem>();
@@ -37,7 +37,7 @@ internal static class ExpenseMapping
             OwnerId = owner, Id = id, Merchant = merchant, Date = date, AmountMinor = Money.ToMinor(amount),
             Category = category.Value, Source = source, Items = items,
             PaymentMethod = input.PaymentMethod is { Length: <= 40 } ? input.PaymentMethod : null,
-            TransactionTime = input.TransactionTime
+            TransactionTime = input.TransactionTime, StoredDocumentId = input.StoredDocumentId
         };
     }
 
@@ -45,7 +45,7 @@ internal static class ExpenseMapping
         new(expense.Id, expense.Merchant, expense.Date, SpendingCategories.Label(expense.Category), expense.Source,
             Money.FromMinor(expense.AmountMinor), expense.Items.Select(item =>
                 new ItemDto(item.Name, Money.FromMinor(item.AmountMinor), item.Quantity, item.Unit, item.UnitPrice, item.Kind)).ToArray(),
-            expense.PaymentMethod, expense.TransactionTime);
+            expense.PaymentMethod, expense.TransactionTime, StoredDocumentId: expense.StoredDocumentId);
 
     private static LedgerRequestException InvalidExpense() => new(
         "Ellenőrizd a nevet, dátumot, kategóriát és a pozitív forintösszeget. A tételekhez is szükséges név és összeg.");

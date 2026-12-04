@@ -25,12 +25,12 @@ Branch: `feature/account-settings`.
 
 ## 3. Eredeti feltöltések opcionális megőrzése
 
-Tervezett branch: `feature/optional-upload-retention`.
+Branch: `feature/optional-upload-retention`. A feltöltő kapcsolója weben és mobilon elérhető; az eredeti dokumentum a kiadás mentésekor kapcsolódik. Részletek: [eredeti fájlok](original-files.md).
 
 - Alapértelmezés szerint maradjon kikapcsolva. Bekapcsolva a feltöltött képek/PDF-ek/táblázatok privát tárolóba kerüljenek.
 - A tárolás külön Infrastructure szolgáltatás legyen, Application szerződéssel. A controller maradjon vékony.
 - Fájlmetaadat, tulajdonos és import/kiadás kapcsolat EF Core migrációval; sikeres és megszakadt importok életciklusa legyen meghatározva.
-- Ne kerüljenek a publikus `wwwroot` alá vagy Gitbe; letöltés csak a saját fióknak, fájltípus- és méretellenőrzéssel.
+- Ne kerüljenek a publikus `wwwroot` alá vagy Gitbe; a letöltési felület a következő lépés, személyes vagy háztartási jogosultság alapján. Típus- és méretellenőrzés a tárolásnál is szükséges.
 - Elfogadás: kapcsoló működése, hibás/megszakadt feltöltés utáni takarítás, adatmegőrzés, fiókelkülönítés.
 
 ## 4. Mentett bizonylatok kezelése

@@ -66,6 +66,8 @@
       <p class="form-hint">
         Táblázat esetén az első munkalap fejléce legyen Név, Dátum, Összeg. A Kategória opcionális.
       </p>
+      } @if (retainedDocument) {
+      <p class="form-hint">Az eredeti fájlt a kiadással együtt megőrizzük. Ha nem mentesz, automatikusan töröljük.</p>
       } @if (busy() && !rows.length) {
       <p role="status">A fájl feldolgozása folyamatban…</p>
       } @if (warnings.length) {

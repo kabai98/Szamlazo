@@ -13,10 +13,11 @@ internal sealed class EfAccountSettingsStore(LedgerDb db) : IAccountSettingsStor
     {
         // One atomic upsert also handles simultaneous first saves from web and mobile.
         await db.Database.ExecuteSqlInterpolatedAsync($"""
-            INSERT INTO "AccountSettings" ("OwnerId", "DefaultCategory", "StartPage")
-            VALUES ({settings.OwnerId}, {(int)settings.DefaultCategory}, {(int)settings.StartPage})
+            INSERT INTO "AccountSettings" ("OwnerId", "DefaultCategory", "StartPage", "KeepOriginalFiles")
+            VALUES ({settings.OwnerId}, {(int)settings.DefaultCategory}, {(int)settings.StartPage}, {settings.KeepOriginalFiles})
             ON CONFLICT("OwnerId") DO UPDATE SET
-                "DefaultCategory" = excluded."DefaultCategory", "StartPage" = excluded."StartPage";
+                "DefaultCategory" = excluded."DefaultCategory", "StartPage" = excluded."StartPage",
+                "KeepOriginalFiles" = excluded."KeepOriginalFiles";
             """, token);
     }
 }
