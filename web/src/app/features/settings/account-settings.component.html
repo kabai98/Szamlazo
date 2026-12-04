@@ -27,6 +27,20 @@
             }
           </select>
           <p>Az új kézi kiadásoknál ajánljuk fel. A meglévő kiadásokat és az importált kategóriákat nem módosítja.</p>
+          <label class="retention-toggle"
+            ><input
+              type="checkbox"
+              name="keepOriginalFiles"
+              [ngModel]="!!draft().keepOriginalFiles"
+              (ngModelChange)="setKeepOriginalFiles($event)"
+            />
+            Eredeti feltöltött fájlok megőrzése</label
+          >
+          <p>
+            Az új képeket, PDF-eket és táblázatokat a kiadással együtt megőrizzük, ha bekapcsolod. Közös kiadásnál a
+            fájl is a háztartáshoz tartozik.
+          </p>
+          <p>A kapcsoló csak az új feltöltésekre vonatkozik; a korábban megőrzött fájlokat nem törli.</p>
           <div class="settings-actions">
             <button type="button" class="secondary" (click)="reset()">Alapértékek visszaállítása</button
             ><button type="submit" class="primary" [disabled]="busy() || !changed()">
@@ -49,10 +63,10 @@
     <section class="card">
       <h2>Eredeti bizonylatok</h2>
       <p>
-        A feltöltött fájlokat a feldolgozás után töröljük. Az adatbázisba a jóváhagyott kiadások és terméksorok
-        kerülnek.
+        Alapból csak a jóváhagyott kiadások és terméksorok maradnak meg. A megőrzés bekapcsolásával az eredeti fájlt is
+        eltesszük, tömörítés és átalakítás nélkül.
       </p>
-      <p>Az opcionális fájlmegőrzés egy következő fejlesztési lépésben lesz beállítható.</p>
+      <p>A megőrzött bizonylatok appból történő megnyitása és letöltése a következő fejlesztési lépés.</p>
     </section>
   </aside>
 </div>

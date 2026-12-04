@@ -57,6 +57,7 @@ export class ApiService {
   save(expenses: Expense[]): Promise<void> {
     return this.request('POST', '/expenses', expenses);
   }
+  discardOriginal(id: string): Promise<void> { return this.request('DELETE', '/import/' + id + '/original'); }
 
   private async request<T = void>(method: string, path: string, body?: unknown): Promise<T> {
     const headers: Record<string, string> = {};

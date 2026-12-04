@@ -10,11 +10,18 @@ using Szamlazo.Api.Security;
 using Szamlazo.Application.Services;
 using Szamlazo.Application.Settings;
 using Szamlazo.Application.Households;
+using Szamlazo.Application.Importing;
+using Szamlazo.Api.Services;
 using Szamlazo.Infrastructure;
 using Szamlazo.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 var storage = Path.GetFullPath(builder.Configuration["Storage:Directory"] ?? "data", builder.Environment.ContentRootPath);
+var webRoot = Path.GetFullPath(builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot"));
+var originalLocation = Path.GetRelativePath(webRoot, Path.Combine(storage, "originals"));
+if (originalLocation == "." || !Path.IsPathRooted(originalLocation) && originalLocation != ".." &&
+    !originalLocation.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+    throw new InvalidOperationException("Az eredeti dokumentumok tárolója nem lehet a nyilvános wwwroot mappában.");
 Directory.CreateDirectory(storage);
 var keys = Directory.CreateDirectory(Path.Combine(storage, "keys"));
 
@@ -24,6 +31,8 @@ builder.Services.AddScoped<AccountSettingsService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<HouseholdService>();
 builder.Services.AddScoped<HouseholdLedgerService>();
+builder.Services.AddScoped<ImportService>();
+builder.Services.AddHostedService<OriginalUploadCleanup>();
 builder.Services.AddDataProtection().PersistKeysToFileSystem(keys).SetApplicationName("Szamlazo");
 builder.Services.AddAuthorization();
 builder.Services.ConfigureApplicationCookie(options =>

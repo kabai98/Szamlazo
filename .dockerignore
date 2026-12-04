@@ -5,6 +5,7 @@
 **/dist
 **/wwwroot
 **/data
+**/originals
 **/.vs
 *.wav
 .git

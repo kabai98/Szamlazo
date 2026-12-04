@@ -13,10 +13,12 @@
         @for (category of api.categories(); track category) { <ion-select-option [value]="category">{{ category }}</ion-select-option> }
       </ion-select>
       <p class="muted">A webes kézi kiadásoknál ajánljuk fel. A meglévő kiadások és az importált kategóriák változatlanok maradnak.</p>
+      <ion-toggle name="keepOriginalFiles" [disabled]="busy()" [ngModel]="!!draft().keepOriginalFiles" (ngModelChange)="setKeepOriginalFiles($event)">Eredeti fájlok megőrzése</ion-toggle>
+      <p class="muted">A következő feltöltések eredeti képét, PDF-jét vagy táblázatát is megőrizzük. A kapcsoló kikapcsolása nem törli a korábban megőrzött fájlokat.</p>
       <ion-button expand="block" type="submit" [disabled]="busy() || !changed()">@if (busy()) { <ion-spinner name="crescent" /> } @else { Beállítások mentése }</ion-button>
       <ion-button expand="block" fill="clear" [disabled]="busy()" (click)="reset()">Alapértékek visszaállítása</ion-button>
     </form>
   } @else { <p class="muted">A beállítások nem töltődtek be.</p><ion-button fill="outline" [disabled]="busy()" (click)="reload()">Újrapróbálom</ion-button> }
 </section>
 <section class="surface settings-card"><h2>Fiók</h2><p class="account-email">{{ api.email() }}</p><p class="muted">Ugyanezzel a fiókkal a webes felületen is beléphetsz.</p></section>
-<section class="surface settings-card"><h2>Eredeti bizonylatok</h2><p class="muted">A feltöltött fájlokat a feldolgozás után töröljük. Csak az ellenőrzött kiadások és terméksorok menthetők. Az opcionális fájlmegőrzés egy következő fejlesztés része lesz.</p></section>
+<section class="surface settings-card"><h2>Eredeti bizonylatok</h2><p class="muted">Alapból csak az ellenőrzött adatok maradnak meg. Bekapcsolt megőrzésnél az eredeti fájlt is eltesszük, átalakítás nélkül. Az appból történő megnyitás és letöltés a következő lépés.</p></section>

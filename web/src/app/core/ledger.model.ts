@@ -21,6 +21,7 @@ export interface Expense {
   householdId?: string;
   recordedBy?: string;
   canEdit?: boolean;
+  storedDocumentId?: string;
 }
 export interface ProductLine {
   item: Item;

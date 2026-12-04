@@ -2,10 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Szamlazo.Application.Contracts;
 using Szamlazo.Domain.Entities;
 using Szamlazo.Application.Services;
+using Szamlazo.Infrastructure.Documents;
 
 namespace Szamlazo.Infrastructure.Persistence;
 
-internal sealed class EfLedgerStore(LedgerDb db) : ILedgerStore
+internal sealed class EfLedgerStore(LedgerDb db, DocumentAttachmentRules documents) : ILedgerStore
 {
     public async Task<IReadOnlyList<Expense>> LoadMonthAsync(string owner, DateOnly start, DateOnly end, CancellationToken token) =>
         await ForPeriod(owner, start, end).OrderByDescending(expense => expense.Date)
@@ -29,7 +30,9 @@ internal sealed class EfLedgerStore(LedgerDb db) : ILedgerStore
         // The client retains these identifiers when retrying a save.
         var saved = await db.Expenses.Where(expense => expense.OwnerId == owner && identifiers.Contains(expense.Id))
             .Select(expense => expense.Id).ToHashSetAsync(token);
-        db.Expenses.AddRange(expenses.Where(expense => !saved.Contains(expense.Id)));
+        var added = expenses.Where(expense => !saved.Contains(expense.Id)).ToArray();
+        await documents.AttachAsync(owner, null, added, token);
+        db.Expenses.AddRange(added);
         await db.SaveChangesAsync(token);
         await transaction.CommitAsync(token);
     }
@@ -39,6 +42,9 @@ internal sealed class EfLedgerStore(LedgerDb db) : ILedgerStore
         var expense = await db.Expenses.SingleOrDefaultAsync(value => value.OwnerId == updated.OwnerId && value.Id == updated.Id && value.HouseholdId == null, token);
         if (expense is null)
             return false;
+
+        if (updated.StoredDocumentId is not null && updated.StoredDocumentId != expense.StoredDocumentId)
+            throw new LedgerRequestException("Az eredeti dokumentum kapcsolata szerkesztéskor nem módosítható.");
 
         expense.PaymentMethod = updated.PaymentMethod;
         expense.TransactionTime = updated.TransactionTime;

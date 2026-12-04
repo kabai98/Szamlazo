@@ -4,10 +4,12 @@ using Szamlazo.Application.Households;
 using Szamlazo.Domain.Entities;
 using Szamlazo.Domain.Enums;
 using Szamlazo.Domain;
+using Szamlazo.Infrastructure.Documents;
+using Szamlazo.Application.Services;
 
 namespace Szamlazo.Infrastructure.Persistence.Households;
 
-internal sealed class EfHouseholdLedgerStore(LedgerDb db) : IHouseholdLedgerStore
+internal sealed class EfHouseholdLedgerStore(LedgerDb db, DocumentAttachmentRules documents) : IHouseholdLedgerStore
 {
     public async Task<HouseholdLedgerSnapshot> LoadAsync(string accountId, Guid householdId, DateOnly start, DateOnly end, string month, CancellationToken token)
     {
@@ -37,7 +39,9 @@ internal sealed class EfHouseholdLedgerStore(LedgerDb db) : IHouseholdLedgerStor
             .Select(value => new { value.Id, value.OwnerId }).ToListAsync(token);
         if (saved.Any(value => value.OwnerId != accountId)) throw new HouseholdProblem("A kiadás azonosítója már foglalt.", HouseholdProblemKind.Conflict);
         var savedIds = saved.Select(value => value.Id).ToHashSet();
-        db.Expenses.AddRange(expenses.Where(value => !savedIds.Contains(value.Id)));
+        var added = expenses.Where(value => !savedIds.Contains(value.Id)).ToArray();
+        await documents.AttachAsync(accountId, householdId, added, token);
+        db.Expenses.AddRange(added);
         await db.SaveChangesAsync(token);
         await transaction.CommitAsync(token);
     }
@@ -48,6 +52,8 @@ internal sealed class EfHouseholdLedgerStore(LedgerDb db) : IHouseholdLedgerStor
         var role = await RoleAsync(accountId, householdId, token);
         var expense = await db.Expenses.SingleOrDefaultAsync(value => value.HouseholdId == householdId && value.Id == updated.Id, token) ?? throw HouseholdProblem.Missing();
         Editable(role, accountId, expense);
+        if (updated.StoredDocumentId is not null && updated.StoredDocumentId != expense.StoredDocumentId)
+            throw new LedgerRequestException("Az eredeti dokumentum kapcsolata szerkesztéskor nem módosítható.");
         expense.Merchant = updated.Merchant;
         expense.Date = updated.Date;
         expense.AmountMinor = updated.AmountMinor;

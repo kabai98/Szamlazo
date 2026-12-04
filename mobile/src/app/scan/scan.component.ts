@@ -3,7 +3,7 @@ import { IonButton, IonIcon, IonSpinner } from '@ionic/angular';
 import { ApiService } from '../core/api.service';
 import { PhotoService } from '../core/photo.service';
 import { expenseError, imageError } from '../core/expense-validation';
-import type { Expense } from '../core/models';
+import type { Expense, RetainedDocument } from '../core/models';
 import { ReviewComponent } from './review.component';
 
 @Component({
@@ -24,9 +24,11 @@ export class ScanComponent {
   readonly rows = signal<Expense[]>([]);
   readonly warnings = signal<string[]>([]);
   readonly confirmed = signal(false);
+  readonly retainedDocument = signal<RetainedDocument | null>(null);
+  private uploadedBy: string | null = null;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.releasePreview());
+    inject(DestroyRef).onDestroy(() => { this.discardOriginal(); this.releasePreview(); });
     effect(() => {
       const restored = this.photos.restoredFile();
       if (restored && !this.busy()) {
@@ -73,9 +75,13 @@ export class ScanComponent {
     this.error.set('');
     try {
       const preview = await this.api.preview(file);
+      this.discardOriginal();
+      this.uploadedBy = this.api.email();
+      this.retainedDocument.set(preview.document ?? null);
       if (!preview.rows.length) throw new Error('Nem találtunk feldolgozható adatot. Próbálj másik képet.');
       this.rows.set(preview.rows.map(row => ({
         ...row, id: crypto.randomUUID(), merchant: row.merchant ?? '', date: row.date ?? '',
+        storedDocumentId: preview.document?.id,
         items: row.items.map(item => ({ ...item, kind: item.kind ?? (item.amount != null && item.amount < 0 ? 'discount' : 'product') })),
       })));
       this.warnings.set(preview.warnings);
@@ -109,6 +115,7 @@ export class ScanComponent {
   }
 
   reset(): void {
+    this.discardOriginal();
     this.releasePreview();
     this.file.set(null);
     this.rows.set([]);
@@ -120,6 +127,11 @@ export class ScanComponent {
   private releasePreview(): void {
     if (this.photoUrl()) URL.revokeObjectURL(this.photoUrl());
     this.photoUrl.set('');
+  }
+  private discardOriginal(): void {
+    const document = this.retainedDocument();
+    this.retainedDocument.set(null);
+    if (document && this.uploadedBy === this.api.email()) void this.api.discardOriginal(document.id).catch(() => undefined);
   }
 
   private setBusy(value: boolean, phase = ''): void {

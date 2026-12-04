@@ -19,6 +19,7 @@
 }
 @if (busy()) { <div class="working" role="status" aria-live="polite"><ion-spinner name="crescent" /><p>{{ phase() }}</p><small>Ez akár két percet is igénybe vehet.</small></div> }
 @if (error() || photos.restoredError()) { <p class="notice error" role="alert">{{ error() || photos.restoredError() }}</p> }
+@if (retainedDocument()) { <p class="notice">Az eredeti fájlt a kiadással együtt megőrizzük. Mentés nélkül automatikusan töröljük.</p> }
 @if (rows().length) {
   <fieldset [disabled]="busy()" class="review-fields" [attr.inert]="busy() ? '' : null">
     @if (warnings().length) { <div class="notice warning"><strong>Néhány adat ellenőrzést igényel</strong><ul>@for (warning of warnings(); track $index) { <li>{{ warning }}</li> }</ul></div> }
@@ -26,4 +27,4 @@
   </fieldset>
   <ion-button expand="block" [disabled]="busy() || !confirmed()" (click)="save()"><ion-icon name="checkmark-circle-outline" slot="start" /> Kiadás mentése</ion-button>
 }
-<p class="privacy-note">A kép csak a feltöltés gombbal jut el a szerverre. Jelenleg a feldolgozás után törlődik; a jóváhagyott adatok menthetők.</p>
+<p class="privacy-note">A kép csak a feltöltés gombbal jut el a szerverre. Az eredeti fájlt csak akkor őrizzük meg, ha a Beállításokban bekapcsoltad. A jóváhagyott adatok ettől függetlenül menthetők.</p>

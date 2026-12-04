@@ -43,4 +43,4 @@ Az `AddHouseholdSharing` új táblákat és nullable `Expenses.HouseholdId` oszl
 
 A Down migráció eltávolítja a háztartási táblákat és a megosztás jelölését. Közös adatok létrejötte után ne használd visszaállításra: a kapcsolatok elvesznének. Ilyenkor a frissítés előtti teljes backupot és a hozzá tartozó alkalmazásverziót kell együtt visszaállítani.
 
-A háztartási funkció most a weben érhető el. A mobilos bekötés, eredeti dokumentumok megőrzése és az OCR finomítása külön fejlesztés.
+A háztartási funkció most a weben érhető el. Az [opcionális eredetifájl-megőrzés](original-files.md) a feltöltő beállítását követi; közös mentéskor a dokumentum a háztartáshoz kapcsolódik. A mobilos háztartási bekötés, a bizonylatok megnyitása/letöltése és az OCR finomítása külön fejlesztés.

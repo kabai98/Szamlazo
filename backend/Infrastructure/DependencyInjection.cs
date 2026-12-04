@@ -7,6 +7,8 @@ using Szamlazo.Infrastructure.Identity;
 using Szamlazo.Infrastructure.Importing;
 using Szamlazo.Infrastructure.Persistence;
 using Szamlazo.Infrastructure.Persistence.Households;
+using Szamlazo.Infrastructure.Documents;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Szamlazo.Infrastructure;
 
@@ -16,6 +18,10 @@ public static class DependencyInjection
     {
         var connectionString = new SqliteConnectionStringBuilder { DataSource = Path.Combine(storage, "ledger.db") }.ToString();
         services.AddDbContext<LedgerDb>(options => options.UseSqlite(connectionString));
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
+        services.AddSingleton(new PrivateOriginalFiles(storage));
+        services.AddScoped<DocumentAttachmentRules>();
+        services.AddScoped<IOriginalUploadStore, EfOriginalUploadStore>();
         services.AddScoped<ILedgerStore, EfLedgerStore>();
         services.AddScoped<IAccountSettingsStore, EfAccountSettingsStore>();
         services.AddScoped<IHouseholdStore, EfHouseholdStore>();
